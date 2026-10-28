@@ -7,15 +7,15 @@ const settings = {
   isoCodeLength: 2,
   genders: {
     options: [
-      { text: 'Male', value: 'male' },
-      { text: 'Female', value: 'female' },
-      { text: 'Other', value: 'other' }
+      { text: 'common.male', value: 'male' },
+      { text: 'common.female', value: 'female' },
+      { text: 'common.other', value: 'other' }
     ]
   },
   platforms: {
     options: [
-      { text: 'Admin portal', value: 'admin_portal' },
-      { text: 'Public portal', value: 'public_portal' }
+      { text: 'translations.platform.admin_portal', value: 'admin_portal' },
+      { text: 'translations.platform.public_portal', value: 'public_portal' }
     ]
   },
   libraryTypes: {

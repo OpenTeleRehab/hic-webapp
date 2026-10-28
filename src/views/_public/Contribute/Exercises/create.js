@@ -20,8 +20,7 @@ import {
 } from 'react-icons/bs';
 import { FaRegCheckSquare } from 'react-icons/fa';
 import scssColors from '../../../../scss/custom.scss';
-import { ContextAwareToggle } from '../../../../components/Accordion/ContextAwareToggle';
-import { useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import * as ROUTES from 'variables/routes';
 import {
@@ -35,6 +34,7 @@ import CheckboxTree from 'react-checkbox-tree';
 import Select from 'react-select';
 import Dialog from '../../../../components/Dialog';
 import { getCategoryTreeData } from '../../../../store/category/actions';
+import { ContextAwareToggle } from '../../../../components/Accordion/ContextAwareToggle';
 import { LIBRARY_TYPES } from '../../../../variables/library';
 import { formatFileSize } from '../../../../utils/file';
 import { replaceRoute } from '../../../../utils/route';
@@ -42,7 +42,7 @@ import FallbackText from '../../../../components/Form/FallbackText';
 
 const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModal }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { id } = useParams();
   const { languages, activeLanguage } = useSelector((state) => state.language);
   const { categoryTreeData } = useSelector((state) => state.category);
@@ -134,7 +134,7 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
   }, [id, exercise, language, categoryTreeData]);
 
   useEffect(() => {
-    if (editItem && hash === '') {
+    if (editItem && editItem.type === 'exercise' && hash.includes('#exercise')) {
       const showSetsReps = editItem.sets > 0;
       setFormFields({
         id: editItem.id,
@@ -381,12 +381,12 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
 
   const handleConfirmCancelModal = () => {
     dispatch(clearContribute());
-    history.push(replaceRoute(ROUTES.LIBRARY, activeLanguage));
+    navigate(replaceRoute(ROUTES.LIBRARY, activeLanguage));
   };
 
   const handleCancel = () => {
     if (id) {
-      history.push(replaceRoute(ROUTES.LIBRARY_EXERCISE_DETAIL.replace(':slug', exercise.slug), activeLanguage));
+      navigate(replaceRoute(ROUTES.LIBRARY_EXERCISE_DETAIL.replace(':slug', exercise.slug), activeLanguage));
     } else {
       setShowCancelModal(true);
     }
@@ -406,19 +406,19 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
   return (
     <>
       <Form className="pt-5">
-        <Form.Group as={Row}>
+        <Form.Group className="mb-3" as={Row}>
           <Col xl={3} sm={4}>
             <h5 className="text-primary">{translate('common.media')}</h5>
 
             { mediaUploads.map((mediaUpload, index) => (
-              <div key={index} className={`form-group position-relative ${id && mediaUpload.id && 'opacity-50'}`}>
+              <div key={index} className={`mb-3 position-relative ${id && mediaUpload.id && 'opacity-50'}`}>
                 <Button
                   className="position-absolute btn-remove"
                   variant="link"
                   onClick={() => handleFileRemove(index)}
                   disabled={id && mediaUpload.id}
                 >
-                  <BsXCircle size={20} color={scssColors.danger} /> <span className="sr-only">{translate('common.remove')}</span>
+                  <BsXCircle size={20} color={scssColors.danger} /> <span className="visually-hidden">{translate('common.remove')}</span>
                 </Button>
 
                 { mediaUpload.fileType === 'audio/mpeg' &&
@@ -467,7 +467,7 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
             <h5 className="text-primary">{translate('common.information')}</h5>
 
             {id &&
-              <Form.Group controlId="formLanguage">
+              <Form.Group className="mb-3" controlId="formLanguage">
                 <Form.Label>{translate('common.language')}</Form.Label>
                 <Select
                   isDisabled={!id}
@@ -481,9 +481,9 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
               </Form.Group>
             }
 
-            <Form.Group controlId="formTitle">
+            <Form.Group className="mb-3" controlId="formTitle">
               <Form.Label>{translate('exercise.title')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               {formFields.fallback && <FallbackText translate={translate} text={formFields.fallback.title} />}
               <Form.Control
                 name="title"
@@ -499,23 +499,22 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
 
             {!id &&
               <>
-                <Form.Group controlId="formShowSetsReps">
+                <Form.Group className="mb-3" controlId="formShowSetsReps">
                   <Form.Check
                     name="show_sets_reps"
                     onChange={handleCheck}
                     value={true}
                     checked={formFields.show_sets_reps}
                     label={translate('exercise.show_sets_reps')}
-                    custom
                   />
                 </Form.Group>
 
                 {formFields.show_sets_reps && (
                   <Card bg="light" body className="mb-3">
-                    <Form.Row>
-                      <Form.Group as={Col} controlId="formSets">
+                    <Row className="gx-2">
+                      <Form.Group className="mb-3" as={Col} controlId="formSets">
                         <Form.Label>{translate('exercise.sets')}</Form.Label>
-                        <span className="text-dark ml-1">*</span>
+                        <span className="text-dark ms-1">*</span>
                         <Form.Control
                           type="number"
                           name="sets"
@@ -529,9 +528,9 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
                         </Form.Control.Feedback>
                       </Form.Group>
 
-                      <Form.Group as={Col} controlId="formReps">
+                      <Form.Group className="mb-3" as={Col} controlId="formReps">
                         <Form.Label>{translate('exercise.reps')}</Form.Label>
-                        <span className="text-dark ml-1">*</span>
+                        <span className="text-dark ms-1">*</span>
                         <Form.Control
                           type="number"
                           name="reps"
@@ -544,42 +543,38 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
                           {translate('exercise.reps.required')}
                         </Form.Control.Feedback>
                       </Form.Group>
-                    </Form.Row>
+                    </Row>
                   </Card>
                 )}
 
                 <h5 className="text-primary">{translate('common.categories')}</h5>
 
-                <Form.Group>
+                <Form.Group className="mb-3">
                   <Accordion defaultActiveKey="0">
                     {categoryTreeData.map((category, index) => (
-                      <Card key={index}>
-                        <Card.Header>
-                          <Accordion.Toggle as={Button} variant="link" eventKey={index + 1} className="d-flex justify-content-between align-items-center">
-                            <span>{category.label}</span>
-                            <span>{selectedCategories[category.value] ? selectedCategories[category.value].length : 0} {translate('common.selected')} <ContextAwareToggle eventKey={index + 1} /></span>
-                          </Accordion.Toggle>
-                        </Card.Header>
-                        <Accordion.Collapse eventKey={index + 1}>
-                          <Card.Body>
-                            <CheckboxTree
-                              nodes={category.children || []}
-                              checked={selectedCategories[category.value] ? selectedCategories[category.value] : []}
-                              expanded={expanded}
-                              onCheck={(checked) => handleSetSelectedCategories(category.value, checked)}
-                              onExpand={expanded => setExpanded(expanded)}
-                              icons={{
-                                check: <FaRegCheckSquare size={40} color="black" />,
-                                uncheck: <BsSquare size={40} color="black" />,
-                                halfCheck: <BsDashSquare size={40} color="black" />,
-                                expandClose: <BsCaretRightFill size={40} color="black" />,
-                                expandOpen: <BsCaretDownFill size={40} color="black" />
-                              }}
-                              showNodeIcon={false}
-                            />
-                          </Card.Body>
-                        </Accordion.Collapse>
-                      </Card>
+                      <Accordion.Item key={index} eventKey={String(index + 1)}>
+                        <Accordion.Header>
+                          <span className="me-auto">{category.label}</span>
+                          <span>{selectedCategories[category.value] ? selectedCategories[category.value].length : 0} {translate('common.selected')} <ContextAwareToggle eventKey={String(index + 1)} /></span>
+                        </Accordion.Header>
+                        <Accordion.Body>
+                          <CheckboxTree
+                            nodes={category.children || []}
+                            checked={selectedCategories[category.value] ? selectedCategories[category.value] : []}
+                            expanded={expanded}
+                            onCheck={(checked) => handleSetSelectedCategories(category.value, checked)}
+                            onExpand={expanded => setExpanded(expanded)}
+                            icons={{
+                              check: <FaRegCheckSquare size={40} color="black" />,
+                              uncheck: <BsSquare size={40} color="black" />,
+                              halfCheck: <BsDashSquare size={40} color="black" />,
+                              expandClose: <BsCaretRightFill size={40} color="black" />,
+                              expandOpen: <BsCaretDownFill size={40} color="black" />
+                            }}
+                            showNodeIcon={false}
+                          />
+                        </Accordion.Body>
+                      </Accordion.Item>
                     ))}
                     <span className={errorClass}>
                       {categoryError && translate('resources.category.required')}
@@ -603,9 +598,9 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
                         </div>
                         }
 
-                        <Form.Group controlId={`formLabel${index}`}>
+                        <Form.Group className="mb-3" controlId={`formLabel${index}`}>
                           <Form.Label>{translate('exercise.additional_field.label')}</Form.Label>
-                          <span className="text-dark ml-1">*</span>
+                          <span className="text-dark ms-1">*</span>
                           {additionalField.fallback && <FallbackText translate={translate} text={additionalField.fallback.field} />}
                           <Form.Control
                             name="field"
@@ -618,9 +613,9 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
                             {translate('exercise.additional_field.label.required')}
                           </Form.Control.Feedback>
                         </Form.Group>
-                        <Form.Group controlId={`formValue${index}`}>
+                        <Form.Group className="mb-3" controlId={`formValue${index}`}>
                           <Form.Label>{translate('exercise.additional_field.value')}</Form.Label>
-                          <span className="text-dark ml-1">*</span>
+                          <span className="text-dark ms-1">*</span>
                           {additionalField.fallback && <FallbackText translate={translate} text={additionalField.fallback.value} />}
                           <Form.Control
                             name="value"
@@ -643,7 +638,7 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
             )}
 
             {!id &&
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Button variant="link" onClick={handleAddFields} className="p-0">
                   <BsPlusCircle size={20} /> {translate('common.add_more_fields')}
                 </Button>
@@ -658,7 +653,7 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
           </Button>
           {!id &&
             <Button
-              className="ml-2"
+              className="ms-2"
               variant="outline-primary"
               onClick={handleAddMore}
               disabled={isLoading}
@@ -667,7 +662,7 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
             </Button>
           }
           <Button
-            className="ml-2"
+            className="ms-2"
             variant="outline-primary"
             onClick={handleCancel}
             disabled={isLoading}

@@ -2,9 +2,9 @@ import React, { useContext, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import PropTypes from 'prop-types';
-import { Accordion, AccordionContext, Button, Card, Form } from 'react-bootstrap';
+import { Accordion, AccordionContext, Button, Form } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
-import { useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   getQuestionnaireBySlug
 } from '../../../../store/questionnaire/actions';
@@ -15,7 +15,7 @@ const QuestionnaireDetail = () => {
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { slug } = useParams();
   const { questionnaireBySlug } = useSelector(state => state.questionnaire);
   const { languages, activeLanguage } = useSelector((state) => state.language);
@@ -23,9 +23,9 @@ const QuestionnaireDetail = () => {
   const [totalQuestion, setTotalQuestion] = useState(0);
 
   useEffect(() => {
-    if (slug) {
-      const lang = languages.find((language) => language.code === activeLanguage);
-      dispatch(getQuestionnaireBySlug({ slug: slug }, lang && lang.id));
+    const lang = languages.find((language) => language.code === activeLanguage);
+    if (slug && lang) {
+      dispatch(getQuestionnaireBySlug({ slug: slug }, lang.id));
     }
   }, [slug, languages, activeLanguage, dispatch]);
 
@@ -45,98 +45,96 @@ const QuestionnaireDetail = () => {
 
   return (
     <>
-      <h1 className="text-primary font-weight-bold mb-3">{questionnaireBySlug && questionnaireBySlug.title}</h1>
+      <h1 className="text-primary fw-bold mb-3">{questionnaireBySlug && questionnaireBySlug.title}</h1>
       <div className="d-flex flex-column mb-2">
-        <span className="font-weight-bold">{translate('questionnaire.description')}</span>
+        <span className="fw-bold">{translate('questionnaire.description')}</span>
         <span>{questionnaireBySlug && questionnaireBySlug.description}</span>
       </div>
       <div className="d-flex flex-column mb-3">
-        <span className="font-weight-bold">{translate('questionnaire.number_of_question')}</span>
+        <span className="fw-bold">{translate('questionnaire.number_of_question')}</span>
         <span>{totalQuestion}</span>
       </div>
       {questions.map((question, index) => (
         <Accordion key={index}>
-          <Card className="mb-3 question-card">
-            <Accordion.Toggle as={Card.Header} eventKey={index + 1} className="card-header view-question-card-header d-flex justify-content-between">
-              <h6>{translate('questionnaire.question_number', { number: index + 1 })}</h6>
-              <ContextAwareToggle eventKey={index + 1} />
-            </Accordion.Toggle>
-            <Accordion.Collapse eventKey={index + 1}>
-              <Card.Body>
-                { question.file &&
-                  <img src={`${process.env.REACT_APP_API_BASE_URL}/file/${question.file.id}`} alt="..." className="img-thumbnail"/>
+          <Accordion.Item eventKey={String(index + 1)} className="mb-3 question-card">
+            <Accordion.Header>
+              <h6 className="mb-0 me-auto">{translate('questionnaire.question_number', { number: index + 1 })}</h6>
+              <ContextAwareToggle eventKey={String(index + 1)} />
+            </Accordion.Header>
+            <Accordion.Body>
+              { question.file &&
+                <img src={`${process.env.REACT_APP_API_BASE_URL}/file/${question.file.id}`} alt="..." className="img-thumbnail"/>
+              }
+              <div className="mb-2 mt-2">
+                {question.title}
+              </div>
+              <div>
+                {
+                  question.type === 'checkbox' && (
+                    question.answers.map((answer, index) => (
+                      <div key={index}>
+                        <Form.Check
+                          inline label={answer.description}
+                          type='checkbox'
+                          disabled
+                        />
+                      </div>
+                    ))
+                  )
                 }
-                <div className="mb-2 mt-2">
-                  {question.title}
-                </div>
-                <div>
-                  {
-                    question.type === 'checkbox' && (
-                      question.answers.map((answer, index) => (
-                        <div key={index}>
-                          <Form.Check
-                            inline label={answer.description}
-                            type='checkbox'
-                            disabled
-                          />
-                        </div>
-                      ))
-                    )
-                  }
-                  {
-                    question.type === 'multiple' && (
-                      question.answers.map((answer, index) => (
-                        <div key={index}>
-                          <Form.Check
-                            inline label={answer.description}
-                            type='radio'
-                            disabled
-                          />
-                        </div>
-                      ))
-                    )
-                  }
-                  {
-                    question.type === 'open-text' && (
-                      <div className="ml-1">
-                        <Form.Group controlId='formValue'>
-                          <Form.Control
-                            disabled
-                            type="text"
-                          />
-                        </Form.Group>
+                {
+                  question.type === 'multiple' && (
+                    question.answers.map((answer, index) => (
+                      <div key={index}>
+                        <Form.Check
+                          inline label={answer.description}
+                          type='radio'
+                          disabled
+                        />
                       </div>
-                    )
-                  }
-                  {
-                    question.type === 'open-number' && (
-                      <div className="ml-1">
-                        <Form.Group controlId='formValue'>
-                          <Form.Control
-                            disabled
-                            type="number"
-                          />
-                        </Form.Group>
-                      </div>
-                    )
-                  }
-                </div>
-              </Card.Body>
-            </Accordion.Collapse>
-          </Card>
+                    ))
+                  )
+                }
+                {
+                  question.type === 'open-text' && (
+                    <div className="ms-1">
+                      <Form.Group className="mb-3" controlId='formValue'>
+                        <Form.Control
+                          disabled
+                          type="text"
+                        />
+                      </Form.Group>
+                    </div>
+                  )
+                }
+                {
+                  question.type === 'open-number' && (
+                    <div className="ms-1">
+                      <Form.Group className="mb-3" controlId='formValue'>
+                        <Form.Control
+                          disabled
+                          type="number"
+                        />
+                      </Form.Group>
+                    </div>
+                  )
+                }
+              </div>
+            </Accordion.Body>
+          </Accordion.Item>
         </Accordion>
       ))
       }
       {questionnaireBySlug && questionnaireBySlug.auto_translated === true && (
         <div className="d-flex justify-content-end mb-3">
-          <img src="/images/google-translation.png" alt="text attribution" />
+          <img src="/images/google-translation.png" alt={translate('common.text_attribution')} />
         </div>
       )}
       {activeLanguage !== 'en' &&
         <Button
-          className="btn-block"
+          className="w-100"
           size="sm"
-          onClick={() => history.push(replaceRoute(ROUTES.QUESTIONNAIRE_EDIT_TRANSLATION.replace(':id', questionnaireBySlug.id), activeLanguage))}
+          onClick={() => navigate(replaceRoute(ROUTES.QUESTIONNAIRE_EDIT_TRANSLATION.replace(':id', questionnaireBySlug.id), activeLanguage))}
         >
           {translate('exercise.edit_translation')}
         </Button>
@@ -148,13 +146,13 @@ const QuestionnaireDetail = () => {
 export default QuestionnaireDetail;
 
 const ContextAwareToggle = ({ eventKey }) => {
-  const currentEventKey = useContext(AccordionContext);
+  const { activeEventKey } = useContext(AccordionContext);
 
-  if (currentEventKey === eventKey) {
-    return <BsChevronDown className="ml-auto" />;
+  if (activeEventKey === eventKey) {
+    return <BsChevronDown className="ms-auto" />;
   }
 
-  return <BsChevronRight className="ml-auto" />;
+  return <BsChevronRight className="ms-auto" />;
 };
 
 ContextAwareToggle.propTypes = {

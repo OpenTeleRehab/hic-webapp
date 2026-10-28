@@ -74,7 +74,7 @@ const Setting = ({ translate }) => {
 
   return (
     <>
-      <div className='no-gutters bg-white p-md-3'>
+      <div className='g-0 bg-white p-md-3'>
         <CustomTable
           pageSize={pageSize}
           setPageSize={setPageSize}
@@ -98,11 +98,11 @@ const Setting = ({ translate }) => {
               mfa_expiration_duration: mfaSetting.mfa_expiration_duration,
               skip_mfa_setup_duration: mfaSetting.skip_mfa_setup_duration,
               process_status: mfaSetting.progress_status === 'completed' ? (
-                <Badge pill variant="success">
+                <Badge pill bg="success">
                   <Translate id="mfa.progress.status.completed" />
                 </Badge>
               ) : mfaSetting.progress_status === 'failed' ? (
-                <Badge pill variant="danger">
+                <Badge pill bg="danger">
                   <Translate id={`mfa.progress.status.${mfaSetting.mfa_enforcement}`} />
                 </Badge>
               ) : (

@@ -13,6 +13,7 @@ import { AiOutlineDashboard } from 'react-icons/ai';
 import * as ROUTES from '../../variables/routes';
 import keycloak from '../../utils/keycloak';
 import { USER_ROLES } from '../../variables/user';
+import { replaceRoute } from '../../utils/route';
 
 const sidebarNavItems = [
   {
@@ -74,6 +75,7 @@ const sidebarNavItems = [
 const Sidebar = () => {
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
+  const { activeLanguage } = useSelector((state) => state.language);
 
   return (
     <>
@@ -94,8 +96,8 @@ const Sidebar = () => {
                 }
                 return (
                   <NavLink
-                    to={to}
-                    exact={exact}
+                    to={to === ROUTES.HOME ? replaceRoute(ROUTES.HOME, activeLanguage) : to}
+                    end={exact}
                     key={key}
                     className="d-flex align-items-center nav-link"
                   >

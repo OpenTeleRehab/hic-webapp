@@ -12,7 +12,7 @@ import { BsPlus, BsUpload, BsX, BsArrowsMove } from 'react-icons/bs';
 import { useSelector } from 'react-redux';
 import { FaCopy, FaTrashAlt } from 'react-icons/fa';
 import settings from '../../../../settings';
-import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import _ from 'lodash';
 
 const reorderQuestion = (questions, startIndex, endIndex) => {
@@ -133,7 +133,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
               ref={provided.innerRef}
             >
               {questions.map((question, index) => (
-                <Draggable key={index} draggableId={`question${index}`} index={index}>
+                <Draggable key={index} draggableId={`question${index}`} index={index} isDragDisabled={!enableButtons()}>
                   {(provided, snapshot) => (
                     <div
                       ref={provided.innerRef}
@@ -149,9 +149,10 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                   {...provided.dragHandleProps}
                                 >
                                   <Button
+                                    aria-label={translate('question.move')}
                                     variant="link"
                                     size="sm"
-                                    className="text-dark p-0 mr-5 mb-3 drag-button"
+                                    className="text-dark p-0 me-5 mb-3 drag-button justify-center"
                                   >
                                     <BsArrowsMove size={20}/>
                                   </Button>
@@ -160,7 +161,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                   <Button
                                     variant="link"
                                     size="sm"
-                                    className="text-primary p-0 mr-1"
+                                    className="text-primary p-0 me-1"
                                     onClick={() => handleCloneQuestion(index)}
                                   >
                                     <FaCopy size={20} />
@@ -180,7 +181,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                           </Card.Title>
                           <Row>
                             <Col sm={8} xl={7}>
-                              <Form.Group controlId={`formTitle${index}`}>
+                              <Form.Group className="mb-3" controlId={`formTitle${index}`}>
                                 <Form.Control
                                   name="title"
                                   onChange={e => handleQuestionTitleChange(index, e)}
@@ -197,7 +198,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                                 <div className="mb-2 w-50 d-flex justify-content-between">
                                   <img src={readImage(question.file)} alt="..." className="img-thumbnail"/>
                                   {enableButtons() &&
-                                    <div className="ml-3">
+                                    <div className="ms-3">
                                       <Button
                                         variant="outline-danger"
                                         className="remove-btn"
@@ -211,19 +212,19 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                               }
                               {enableButtons() &&
                                 <div className="btn btn-sm text-primary position-relative overflow-hidden" >
-                                  <BsUpload size={15}/> Upload Image
+                                  <BsUpload size={15}/> {translate('common.upload_image')}
                                   <input type="file" name="file" className="position-absolute upload-btn" onChange={e => handleFileChange(e, index)} accept="image/*"/>
                                 </div>
                               }
                             </Col>
                             <Col sm={5} xl={4}>
-                              <Form.Group controlId={`formType${index}`}>
-                                <Form.Control name ="type" as="select" value={question.type} onChange={e => handleSelectChange(index, e)} disabled={!enableButtons()}>
+                              <Form.Group className="mb-3" controlId={`formType${index}`}>
+                                <Form.Select name ="type" value={question.type} onChange={e => handleSelectChange(index, e)} disabled={!enableButtons()}>
                                   <option value='checkbox'>{translate('question.type.checkbox')}</option>
                                   <option value='multiple'>{translate('question.type.multiple_choice')}</option>
                                   <option value='open-text'>{translate('question.type.open_ended_free_text')}</option>
                                   <option value='open-number'>{translate('question.type.open_ended_numbers_only')}</option>
-                                </Form.Control>
+                                </Form.Select>
                               </Form.Group>
                             </Col>
                           </Row>
@@ -233,84 +234,92 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                             {
                               question.type === 'checkbox' && (
                                 question.answers.map((answer, answerIndex) => (
-                                  <Row key={answerIndex}>
-                                    <Col sm={8} xs={7}>
-                                      <Form.Check type='checkbox'>
-                                        <Form.Check.Input type='checkbox' isValid className="mt-3" disabled />
-                                        <Form.Check.Label className="w-100">
-                                          <Form.Group controlId={`formValue${answerIndex}`}>
-                                            <Form.Control
-                                              name="value"
-                                              value={answer.description}
-                                              placeholder={translate('question.answer.description.placeholder')}
-                                              onChange={(e) => handleAnswerChange(index, answerIndex, e)}
-                                              isInvalid={answerFieldError[index] ? answerFieldError[index][answerIndex] : false}
-                                            />
-                                            <Form.Control.Feedback type="invalid">
-                                              {translate('question.answer.description.required')}
-                                            </Form.Control.Feedback>
-                                          </Form.Group>
-                                        </Form.Check.Label>
-                                      </Form.Check>
-                                    </Col>
-                                    {enableButtons() &&
-                                    <Col sm={4} xl={3} className="mt-1">
-                                      <Button
-                                        variant="outline-danger"
-                                        className="remove-btn"
-                                        onClick={() => handleAnswerRemove(index, answerIndex)}
-                                        disabled={question.answers.length <= 2}
-                                      >
-                                        <BsX size={15} />
-                                      </Button>
-                                    </Col>
+                                  <div key={answerIndex} className="mb-3">
+                                    <Row className="align-items-center">
+                                      <Col sm={8} xl={7}>
+                                        <Form.Check type="checkbox" className="d-flex align-items-center">
+                                          <Form.Check type="checkbox" disabled />
+                                          <Form.Check.Label className="w-100">
+                                            <Form.Group controlId={`formValue${answerIndex}`}>
+                                              <Form.Control
+                                                name="value"
+                                                value={answer.description}
+                                                placeholder={translate('question.answer.description.placeholder')}
+                                                onChange={(e) => handleAnswerChange(index, answerIndex, e)}
+                                                isInvalid={answerFieldError[index] ? answerFieldError[index][answerIndex] : false}
+                                              />
+                                            </Form.Group>
+                                          </Form.Check.Label>
+                                        </Form.Check>
+                                      </Col>
+                                      {enableButtons() &&
+                                        <Col sm={4} xl={5} className="d-flex align-items-center">
+                                          <Button
+                                            variant="outline-danger"
+                                            className="remove-btn"
+                                            onClick={() => handleAnswerRemove(index, answerIndex)}
+                                            disabled={question.answers.length <= 2}
+                                          >
+                                            <BsX size={15} />
+                                          </Button>
+                                        </Col>
+                                      }
+                                    </Row>
+                                    {answerFieldError[index] && answerFieldError[index][answerIndex] &&
+                                      <Form.Control.Feedback type="invalid" className="d-block ps-4">
+                                        {translate('question.answer.description.required')}
+                                      </Form.Control.Feedback>
                                     }
-                                  </Row>
+                                  </div>
                                 ))
                               )
                             }
                             {
                               question.type === 'multiple' && (
                                 question.answers.map((answer, answerIndex) => (
-                                  <Row key={answerIndex}>
-                                    <Col sm={8} xl={7}>
-                                      <Form.Check type='radio'>
-                                        <Form.Check.Input type='radio' isValid className="mt-3" disabled />
-                                        <Form.Check.Label className="w-100">
-                                          <Form.Group controlId={`formValue${answerIndex}`}>
-                                            <Form.Control
-                                              name="value"
-                                              value={answer.description}
-                                              placeholder={translate('question.answer.description.placeholder')}
-                                              onChange={(e) => handleAnswerChange(index, answerIndex, e)}
-                                              isInvalid={answerFieldError[index] ? answerFieldError[index][answerIndex] : false}
-                                            />
-                                            <Form.Control.Feedback type="invalid">
-                                              {translate('question.answer.description.required')}
-                                            </Form.Control.Feedback>
-                                          </Form.Group>
-                                        </Form.Check.Label>
-                                      </Form.Check>
-                                    </Col>
-                                    {enableButtons() &&
-                                    <Col sm={4} xl={3} className="mt-1">
-                                      <Button
-                                        variant="outline-danger"
-                                        className="remove-btn"
-                                        onClick={() => handleAnswerRemove(index, answerIndex)}
-                                        disabled={question.answers.length <= 2}
-                                      >
-                                        <BsX size={15} />
-                                      </Button>
-                                    </Col>
+                                  <div key={answerIndex} className="mb-3">
+                                    <Row className="align-items-center">
+                                      <Col sm={8} xl={7}>
+                                        <Form.Check type="radio" className="d-flex align-items-center">
+                                          <Form.Check type="radio" disabled />
+                                          <Form.Check.Label className="w-100">
+                                            <Form.Group controlId={`formValue${answerIndex}`}>
+                                              <Form.Control
+                                                name="value"
+                                                value={answer.description}
+                                                placeholder={translate('question.answer.description.placeholder')}
+                                                onChange={(e) => handleAnswerChange(index, answerIndex, e)}
+                                                isInvalid={answerFieldError[index] ? answerFieldError[index][answerIndex] : false}
+                                              />
+                                            </Form.Group>
+                                          </Form.Check.Label>
+                                        </Form.Check>
+                                      </Col>
+                                      {enableButtons() &&
+                                        <Col sm={4} xl={5} className="d-flex align-items-center">
+                                          <Button
+                                            variant="outline-danger"
+                                            className="remove-btn"
+                                            onClick={() => handleAnswerRemove(index, answerIndex)}
+                                            disabled={question.answers.length <= 2}
+                                          >
+                                            <BsX size={15} />
+                                          </Button>
+                                        </Col>
+                                      }
+                                    </Row>
+                                    {answerFieldError[index] && answerFieldError[index][answerIndex] &&
+                                      <Form.Control.Feedback type="invalid" className="d-block ps-4">
+                                        {translate('question.answer.description.required')}
+                                      </Form.Control.Feedback>
                                     }
-                                  </Row>
+                                  </div>
                                 ))
                               )
                             }
                             {
                               question.type === 'open-text' && (
-                                <Form.Group controlId='formValue'>
+                                <Form.Group className="mb-3" controlId='formValue'>
                                   <Form.Control
                                     disabled
                                     name="value"
@@ -320,7 +329,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                             }
                             {
                               question.type === 'open-number' && (
-                                <Form.Group controlId='formValue'>
+                                <Form.Group className="mb-3" controlId='formValue'>
                                   <Form.Control
                                     disabled
                                     type="number"
@@ -331,7 +340,7 @@ const Question = ({ translate, questions, setQuestions, language, questionTitleE
                             }
                             {
                               (enableButtons() && (question.type === 'checkbox' || question.type === 'multiple')) &&
-                              <Form.Group className="ml-3">
+                              <Form.Group className="mb-3 ms-3">
                                 <Button
                                   variant="link"
                                   onClick={() => handleAddAnswer(index)}

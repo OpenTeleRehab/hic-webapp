@@ -3,7 +3,7 @@ import { getTranslate } from 'react-localize-redux';
 import { Button, Col, Row } from 'react-bootstrap';
 import Carousel from 'react-bootstrap/Carousel';
 import { useDispatch, useSelector } from 'react-redux';
-import { useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { getExerciseBySlug } from 'store/exercise/actions';
 import { formatFileSize } from '../../../../utils/file';
 import { replaceRoute } from '../../../../utils/route';
@@ -14,7 +14,7 @@ import { Helmet } from 'react-helmet';
 const ExerciseDetail = () => {
   const localize = useSelector((state) => state.localize);
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { slug } = useParams();
   const translate = getTranslate(localize);
   const { exerciseBySlug } = useSelector(state => state.exercise);
@@ -29,9 +29,9 @@ const ExerciseDetail = () => {
   };
 
   useEffect(() => {
-    if (slug) {
-      const lang = languages.find((language) => language.code === activeLanguage);
-      dispatch(getExerciseBySlug({ slug: slug }, lang && lang.id));
+    const lang = languages.find((language) => language.code === activeLanguage);
+    if (slug && lang) {
+      dispatch(getExerciseBySlug({ slug: slug }, lang.id));
     }
   }, [slug, activeLanguage, dispatch, languages]);
 
@@ -68,14 +68,14 @@ const ExerciseDetail = () => {
         <meta property="og:image:width" content={getMeta(filePath).width} />
         <meta property="og:image:height" content={getMeta(filePath).height} />
       </Helmet>
-      <h1 className="text-primary font-weight-bold mb-3">{exerciseBySlug.title}</h1>
+      <h1 className="text-primary fw-bold mb-3">{exerciseBySlug.title}</h1>
       <Row>
         <Col sm={7} md={8}>
           <Carousel onContextMenu={(e) => e.preventDefault()} activeIndex={index} onSelect={handleSelect} controls={mediaUploads.length > 1} indicators={mediaUploads.length > 1} className="view-exercise-carousel">
             { mediaUploads.map((mediaUpload, index) => (
               <Carousel.Item key={index}>
                 { mediaUpload.fileType === 'audio/mpeg' &&
-                  <div className="img-thumbnail w-100 pt-2 pl-5 pr-5 bg-light audio-wrapper">
+                  <div className="img-thumbnail w-100 pt-2 ps-5 pe-5 bg-light audio-wrapper">
                     <audio controls className="w-100 mt-4">
                       <source src={mediaUpload.url || `${process.env.REACT_APP_API_BASE_URL}/file/${mediaUpload.id}`} type="audio/ogg" />
                     </audio>
@@ -100,7 +100,7 @@ const ExerciseDetail = () => {
               mediaUploads.length === 0 && (
                 <div className="exercise-img">
                   <div className="w-100 h-100 px-2 py-4 text-center d-flex justify-content-center exercise-header">
-                    <img className="d-block w-50" src={'/images/exercise.svg'} alt='exercise' />
+                    <img className="d-block w-50" src={'/images/exercise.svg'} alt={translate('library.exercise')} />
                   </div>
                 </div>
               )
@@ -124,7 +124,7 @@ const ExerciseDetail = () => {
 
           {exerciseBySlug.auto_translated === true && (
             <div className="d-flex justify-content-end">
-              <img src="/images/google-translation.png" alt="text attribution" />
+              <img src="/images/google-translation.png" alt={translate('common.text_attribution')} />
             </div>
           )}
         </Col>
@@ -135,7 +135,7 @@ const ExerciseDetail = () => {
               <Row key={index}>
                 <Col sm={5}>
                   { mediaUpload.fileType === 'audio/mpeg' &&
-                    <div className="img-thumbnail w-100 pt-2 pl-5 pr-5 bg-light audio-wrapper" onContextMenu={(e) => e.preventDefault()}>
+                    <div className="img-thumbnail w-100 pt-2 ps-5 pe-5 bg-light audio-wrapper" onContextMenu={(e) => e.preventDefault()}>
                       <audio controls className="w-100 mt-4">
                         <source src={mediaUpload.url || `${process.env.REACT_APP_API_BASE_URL}/file/${mediaUpload.id}`} type="audio/ogg" />
                       </audio>
@@ -153,15 +153,15 @@ const ExerciseDetail = () => {
                     </video>
                   }
                 </Col>
-                <Col sm={7} className="pl-sm-0 mt-3 mt-sm-0">
-                  <dl className="row no-gutters">
-                    <dt className="col-6 pr-1">{translate('exercise.file_name')}:</dt>
+                <Col sm={7} className="ps-sm-0 mt-3 mt-sm-0">
+                  <dl className="row g-0">
+                    <dt className="col-6 pe-1">{translate('exercise.file_name')}:</dt>
                     <dd className="col-6 text-break">{mediaUpload.fileName.replace(/\.[^/.]+$/, '')}</dd>
 
-                    <dt className="col-6 pr-1">{translate('exercise.file_size')}:</dt>
+                    <dt className="col-6 pe-1">{translate('exercise.file_size')}:</dt>
                     <dd className="col-6 text-break">{formatFileSize(mediaUpload.size)}</dd>
 
-                    <dt className="col-6 pr-1">{translate('exercise.file_type')}:</dt>
+                    <dt className="col-6 pe-1">{translate('exercise.file_type')}:</dt>
                     <dd className="col-6 text-break">{translate(mediaUpload.fileGroupType)}</dd>
                   </dl>
                 </Col>
@@ -174,9 +174,9 @@ const ExerciseDetail = () => {
         <Row className="mt-3">
           <Col>
             <Button
-              className="btn-block"
+              className="w-100"
               size="sm"
-              onClick={() => history.push(replaceRoute(ROUTES.EXERCISE_EDIT_TRANSLATION, activeLanguage).replace(':id', exerciseBySlug.id))}
+              onClick={() => navigate(replaceRoute(ROUTES.EXERCISE_EDIT_TRANSLATION, activeLanguage).replace(':id', exerciseBySlug.id))}
             >
               {translate('exercise.edit_translation')}
             </Button>

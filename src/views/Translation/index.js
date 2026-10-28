@@ -52,7 +52,7 @@ const Translation = ({ translate }) => {
           <div className="d-flex">
             <div className="btn-toolbar mb-2 mb-md-0">
               <Button variant="primary" onClick={handleShow}>
-                <BsPlus size={20} className="mr-1" />
+                <BsPlus size={20} className="me-1" />
                 { translate(`${view}.new`) }
               </Button>
             </div>

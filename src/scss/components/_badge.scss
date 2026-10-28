@@ -1,0 +1,5 @@
+@each $color, $value in $theme-colors {
+	.badge.bg-#{$color} {
+		color: yiq-contrast($value);
+	}
+}

@@ -158,12 +158,12 @@ export const getEducationMaterialBySlug = (payload, language) => async dispatch 
   dispatch(mutation.getEducationMaterialBySlugRequest());
   dispatch(showSpinner(true));
   const data = await EducationMaterial.getEducationMaterialBySlug(payload, language);
-  if (data) {
+  if (data && data.data) {
     dispatch(mutation.getEducationMaterialBySlugSuccess(data.data));
     dispatch(showSpinner(false));
   } else {
     dispatch(mutation.getEducationMaterialBySlugFail());
     dispatch(showSpinner(false));
-    dispatch(showErrorNotification('toast_title.error_message', data.message));
+    dispatch(showErrorNotification('toast_title.error_message', data && data.message));
   }
 };

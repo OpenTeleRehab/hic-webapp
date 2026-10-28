@@ -1,6 +1,5 @@
 .aside {
-	padding-left: 0;
-	padding-right: 0;
+	padding-inline: 0;
 	overflow-y: auto;
 	height: calc(100vh - #{toRem(101)});
 	width: toRem(265);
@@ -37,7 +36,7 @@
 		}
 
 		.main-content {
-			padding-left: toRem(90);
+			padding-inline-start: toRem(90);
 		}
 	}
 
@@ -46,8 +45,7 @@
 
 		.nav-link {
 			color: $body-color;
-			padding-left: toRem(26);
-			padding-right: toRem(15);
+			padding-inline: toRem(26) toRem(15);
 			line-height: toRem(24);
 			height: toRem(40);
 
@@ -61,14 +59,16 @@
 
 			.menu-text {
 				display: inline-block;
-				padding: 0 0 0 toRem(10);
+				padding: 0;
+				padding-inline-start: toRem(10);
 			}
 		}
 
 		.dropdown {
 			&-menu {
 				border: 0 none;
-				padding: 0 0 0 toRem(15);
+				padding: 0;
+				padding-inline-start: toRem(15);
 				position: static;
 			}
 

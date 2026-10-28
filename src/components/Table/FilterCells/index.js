@@ -10,6 +10,7 @@ import ContributorEmailFilterCell from 'components/Table/FilterCells/Contributor
 import GenderFilterCell from 'components/Table/FilterCells/GenderFilterCell';
 import UserGroupFilterCell from 'components/Table/FilterCells/UserGroupFilterCell';
 import UserStatusFilterCell from 'components/Table/FilterCells/UserStatusFilterCell';
+import MfaEnforcementFilterCell from 'components/Table/FilterCells/MfaEnforcementFilterCell';
 
 const FilterCell = (props) => {
   const { column } = props;
@@ -31,6 +32,8 @@ const FilterCell = (props) => {
     return <UserGroupFilterCell {...props} />;
   } else if (column.name === 'user_status') {
     return <UserStatusFilterCell {...props} />;
+  } else if (column.name === 'mfa_enforcement') {
+    return <MfaEnforcementFilterCell {...props} />;
   }
 
   return <TableFilterRow.Cell {...props} />;

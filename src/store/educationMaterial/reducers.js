@@ -41,6 +41,11 @@ export const educationMaterial = (state = initialState, action) => {
         educationMaterialBySlug: action.data
       });
     }
+    case 'GET_EDUCATION_MATERIAL_BY_SLUG_FAIL': {
+      return Object.assign({}, state, {
+        educationMaterialBySlug: {}
+      });
+    }
     default:
       return state;
   }

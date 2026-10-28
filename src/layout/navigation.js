@@ -2,9 +2,8 @@ import React, { useEffect, useState } from 'react';
 import {
   Link,
   NavLink,
-  withRouter,
   useLocation,
-  useHistory
+  useNavigate
 } from 'react-router-dom';
 import { Navbar, Nav, Dropdown } from 'react-bootstrap';
 import * as ROUTES from 'variables/routes';
@@ -18,7 +17,7 @@ import { replaceRoute } from '../utils/route';
 
 const Navigation = ({ translate }) => {
   const location = useLocation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const { profile } = useSelector((state) => state.auth);
   const { languages, activeLanguage } = useSelector((state) => state.language);
@@ -86,7 +85,7 @@ const Navigation = ({ translate }) => {
       path = '/' + lang + location.pathname;
     }
 
-    activeLanguage !== lang && history.push(path + hash);
+    activeLanguage !== lang && navigate(path + hash);
   };
 
   useEffect(() => {
@@ -98,7 +97,7 @@ const Navigation = ({ translate }) => {
     <>
       <Navbar variant="dark" expand="xl" className="top-nav fixed-top">
         { profile !== undefined ? (
-          <span className="d-flex nav-link">
+          <span className="d-flex nav-link px-3">
             {translate('common.welcome')} {profile.last_name} {profile.first_name},
             &nbsp;
             {translate('back_to_be', {
@@ -108,7 +107,7 @@ const Navigation = ({ translate }) => {
             })}
           </span>
         ) : (
-          <span className="d-flex nav-link">
+          <span className="d-flex nav-link px-3">
             {translate('login_link', {
               link: <NavLink
                 to={ROUTES.ADMIN}
@@ -128,14 +127,14 @@ const Navigation = ({ translate }) => {
             />
           </Link>
         </Navbar.Brand>
-        <Navbar.Toggle aria-controls="basic-navbar-nav ml-auto" />
+        <Navbar.Toggle aria-controls="basic-navbar-nav ms-auto" />
         <Navbar.Collapse id="basic-navbar">
-          <Nav className="ml-auto" variant="pills">
+          <Nav className="ms-auto" variant="pills">
             { publicNavItems.map(({ label, to, exact }, key) => {
               return (
                 <NavLink
                   to={to}
-                  exact={exact}
+                  end={exact}
                   key={key}
                   className="d-flex align-items-center nav-link"
                 >
@@ -146,9 +145,9 @@ const Navigation = ({ translate }) => {
             }
             <Dropdown className="d-flex align-items-center language-wrapper">
               <Dropdown.Toggle variant="link" id="dropdown-basic" className="d-flex align-items-center">
-                <FaLanguage size={26} className="mr-1"/><strong className="language-text">{languageName}</strong>
+                <FaLanguage size={26} className="me-1"/><strong className="language-text">{languageName}</strong>
               </Dropdown.Toggle>
-              <Dropdown.Menu alignRight={true}>
+              <Dropdown.Menu align="end">
                 {languages.map((language) =>
                   <Dropdown.Item key={language.id} onClick={() => handleLanguageChange(language.code)}>
                     {language.name}
@@ -167,4 +166,4 @@ Navigation.propTypes = {
   translate: PropTypes.func
 };
 
-export default withRouter(Navigation);
+export default Navigation;

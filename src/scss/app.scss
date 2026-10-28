@@ -1,5 +1,6 @@
 @import './custom';
 @import '~bootstrap/scss/bootstrap';
+@import './generated/bootstrap-rtl';
 @import '~react-checkbox-tree/src/scss/react-checkbox-tree.scss';
 @import './functions';
 @import './utilities';
@@ -8,6 +9,7 @@
 		'./components/header',
 		'./components/banner',
 		'./components/section',
+		'./components/_link.scss',
 		'./components/toast',
 		'./components/dx_table',
 		'./components/card',
@@ -15,6 +17,7 @@
 		'./components/stats',
 		'./components/category',
 		'./components/buttons',
+		'./components/badge',
 		'./components/spinner_overlay',
 		'./components/misc',
 		'./components/table',
@@ -24,4 +27,6 @@
 		'./components/content',
 		'./components/accordion',
 		'./components/aside',
-		'./components/footer';
+		'./components/file_input',
+		'./components/footer',
+		'./components/rtl';

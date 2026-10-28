@@ -67,7 +67,7 @@ const Language = ({ translate, handleRowEdit }) => {
   };
 
   return (
-    <div className="no-gutters bg-white p-md-3">
+    <div className="g-0 bg-white p-md-3">
       <CustomTable
         pageSize={pageSize}
         setPageSize={setPageSize}
@@ -83,7 +83,7 @@ const Language = ({ translate, handleRowEdit }) => {
             <>
               <EditAction onClick={() => handleRowEdit(language.id)} />
               <DeleteAction
-                className="ml-1"
+                className="ms-1"
                 onClick={() => handleDelete(language.id)}
                 disabled={language.is_used}
               />

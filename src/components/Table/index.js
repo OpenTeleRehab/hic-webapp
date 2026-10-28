@@ -35,12 +35,11 @@ import { useSelector } from 'react-redux';
 const FilterRow = (props) => <Table.Row className="filter" {...props} />;
 const FixedColumnCell = (props) => <TableFixedColumns.Cell {...props} showLeftDivider={false} />;
 
-const CustomTable = ({ rows, columns, columnExtensions, pageSize, setPageSize, currentPage, setCurrentPage, totalCount, setSearchValue, setFilters, filters, showInlineEdited, editingStateColumnExtensions, commitChanges, editingRowIds, setEditingRowIds, hideSearchFilter, hidePagination, onRowClick }) => {
+const CustomTable = ({ rows, columns, columnExtensions = [], pageSize, setPageSize, pageSizes = [60, 120, 180, 240], currentPage, setCurrentPage, totalCount, setSearchValue, setFilters, filters, showInlineEdited, editingStateColumnExtensions, commitChanges, editingRowIds, setEditingRowIds, hideSearchFilter, hidePagination, onRowClick }) => {
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
   const [showFilter, setShowFilter] = useState(false);
 
-  const pageSizes = [60, 120, 180, 240];
   const rightColumns = ['action'];
   const tableColumnExtensions = [...columnExtensions, { columnName: 'action', align: 'center', width: 120 }];
   const tableColumnVisibilityColumnExtensions = [{ columnName: 'action', togglingEnabled: false }];
@@ -105,6 +104,7 @@ CustomTable.propTypes = {
   columnExtensions: PropTypes.array,
   pageSize: PropTypes.number,
   setPageSize: PropTypes.func,
+  pageSizes: PropTypes.arrayOf(PropTypes.number),
   currentPage: PropTypes.number,
   setCurrentPage: PropTypes.func,
   totalCount: PropTypes.number,
@@ -119,10 +119,6 @@ CustomTable.propTypes = {
   hideSearchFilter: PropTypes.bool,
   hidePagination: PropTypes.bool,
   onRowClick: PropTypes.func
-};
-
-CustomTable.defaultProps = {
-  columnExtensions: []
 };
 
 export default CustomTable;

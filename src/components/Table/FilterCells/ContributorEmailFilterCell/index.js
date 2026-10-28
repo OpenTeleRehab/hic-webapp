@@ -45,7 +45,7 @@ const ContributorEmailFilterCell = ({ filter, onFilter }) => {
         onChange={(e) => handleFilter(e.id)}
         menuPortalTarget={document.body}
         styles={customSelectStyles}
-        aria-label="Contributor email"
+        aria-label={translate('common.uploaded_by_email')}
       />
     </th>
   );

@@ -3,7 +3,7 @@ import { withLocalize } from 'react-localize-redux';
 import { Button, Col, Form, Row } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
 import { getTranslate } from 'react-localize-redux/lib/index';
-import { useHistory, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 
 import {
@@ -14,7 +14,7 @@ import * as ROUTES from '../../../../variables/routes';
 
 const EducationMaterialDetail = () => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { educationMaterialBySlug } = useSelector(state => state.educationMaterial);
   const localize = useSelector((state) => state.localize);
   const { languages, activeLanguage } = useSelector(state => state.language);
@@ -24,9 +24,9 @@ const EducationMaterialDetail = () => {
   const [filePath, setFilePath] = useState('');
 
   useEffect(() => {
-    if (slug) {
-      const language = languages.find((language) => language.code === activeLanguage);
-      dispatch(getEducationMaterialBySlug({ slug: slug }, language && language.id));
+    const language = languages.find((language) => language.code === activeLanguage);
+    if (slug && language) {
+      dispatch(getEducationMaterialBySlug({ slug: slug }, language.id));
     }
   }, [languages, activeLanguage, dispatch, slug]);
 
@@ -44,7 +44,7 @@ const EducationMaterialDetail = () => {
   }, [educationMaterialBySlug]);
 
   useEffect(() => {
-    if (materialFile !== undefined) {
+    if (materialFile) {
       setFilePath(`${process.env.REACT_APP_API_BASE_URL}/file/${materialFile.id}`);
     }
   }, [materialFile]);
@@ -62,7 +62,7 @@ const EducationMaterialDetail = () => {
         <meta property="og:image:width" content={getMeta(filePath).width} />
         <meta property="og:image:height" content={getMeta(filePath).height} />
       </Helmet>
-      <h1 className="text-primary font-weight-bold mb-3">{educationMaterialBySlug.title}</h1>
+      <h1 className="text-primary fw-bold mb-3">{educationMaterialBySlug.title}</h1>
       <Row>
         <Col sm={12} xl={12}>
           { materialFile ? (
@@ -98,14 +98,14 @@ const EducationMaterialDetail = () => {
                     height="678"
                     title={materialFile.fileName}
                   >
-                    <p>This browser does not support PDF!</p>
+                    <p>{translate('common.browser_not_support_pdf')}</p>
                   </iframe>
                 </object>
               }
 
-              <Form.Text className="text-muted font-weight-bold mt-3">
+              <Form.Text className="text-muted fw-bold mt-3">
                 {translate(materialFile.fileGroupType)}:
-                <a href={`${process.env.REACT_APP_API_BASE_URL}/file/${materialFile.id}`} target="_blank" rel="noreferrer" className="pl-2">
+                <a href={`${process.env.REACT_APP_API_BASE_URL}/file/${materialFile.id}`} target="_blank" rel="noreferrer" className="ps-2">
                   {materialFile.fileName}
                 </a>
               </Form.Text>
@@ -116,7 +116,7 @@ const EducationMaterialDetail = () => {
 
           {educationMaterialBySlug.auto_translated === true && (
             <div className="d-flex justify-content-end">
-              <img src="/images/google-translation.png" alt="text attribution" />
+              <img src="/images/google-translation.png" alt={translate('common.text_attribution')} />
             </div>
           )}
         </Col>
@@ -125,9 +125,9 @@ const EducationMaterialDetail = () => {
         <Row className="mt-3">
           <Col>
             <Button
-              className="btn-block"
+              className="w-100"
               size="sm"
-              onClick={() => history.push(replaceRoute(ROUTES.EDUCATION_MATERIAL_EDIT_TRANSLATION.replace(':id', educationMaterialBySlug.id), activeLanguage))}
+              onClick={() => navigate(replaceRoute(ROUTES.EDUCATION_MATERIAL_EDIT_TRANSLATION.replace(':id', educationMaterialBySlug.id), activeLanguage))}
             >
               {translate('exercise.edit_translation')}
             </Button>

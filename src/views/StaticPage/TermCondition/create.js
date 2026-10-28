@@ -6,6 +6,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import PropTypes from 'prop-types';
 import settings from 'settings';
+import { getLayoutDirection } from 'utils/layoutDirection';
 import {
   createTermAndCondition,
   getTermAndCondition,
@@ -150,7 +151,7 @@ const CreateTermAndCondition = ({ show, editId, handleClose }) => {
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formLanguage">
+        <Form.Group className="mb-3" controlId="formLanguage">
           <Form.Label>{translate('common.show_language.version')}</Form.Label>
           <Select
             isDisabled={!editId}
@@ -160,12 +161,12 @@ const CreateTermAndCondition = ({ show, editId, handleClose }) => {
             options={languages}
             onChange={(e) => setLanguage(e.id)}
             styles={customSelectStyles}
-            aria-label="Language"
+            aria-label={translate('common.language')}
           />
         </Form.Group>
-        <Form.Group controlId="title">
+        <Form.Group className="mb-3" controlId="title">
           <Form.Label>{translate('term_and_condition.title')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Form.Control
             name="title"
             onChange={handleChange}
@@ -179,9 +180,9 @@ const CreateTermAndCondition = ({ show, editId, handleClose }) => {
             {translate('error.term_and_condition.title')}
           </Form.Control.Feedback>
         </Form.Group>
-        <Form.Group>
+        <Form.Group className="mb-3">
           <Form.Label>{translate('term_and_condition.version')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Form.Control
             name="version"
             onChange={handleChange}
@@ -190,22 +191,24 @@ const CreateTermAndCondition = ({ show, editId, handleClose }) => {
             isInvalid={errorVersion}
             value={formFields.version}
             maxLength={settings.textMaxLength}
-            aria-label="Version"
+            aria-label={translate('term_and_condition.version')}
           />
           <Form.Control.Feedback type="invalid">
             {translate('error.term_and_condition.version')}
           </Form.Control.Feedback>
         </Form.Group>
-        <Form.Group controlId="version">
-          <Form.Label>Content</Form.Label>
-          <span className="text-dark ml-1">*</span>
+        <Form.Group className="mb-3" controlId="version">
+          <Form.Label>{translate('term_and_condition.content')}</Form.Label>
+          <span className="text-dark ms-1">*</span>
           <Editor
+            key={`editor-${language}`}
             apiKey={settings.tinymce.apiKey}
             name="content"
             value={content}
             isInvalid={errorContent}
             initialValue="<p>This is the initial content of the editor</p>"
             init={{
+              directionality: getLayoutDirection(language, languages),
               image_title: true,
               automatic_uploads: true,
               file_picker_types: 'image',

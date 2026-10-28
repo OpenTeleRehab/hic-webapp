@@ -13,10 +13,11 @@ import * as ROUTES from '../variables/routes';
 import { Container } from 'react-bootstrap';
 import { replaceRoute } from '../utils/route';
 import { Helmet } from 'react-helmet';
+import { getLayoutDirection } from '../utils/layoutDirection';
 
 const Layout = ({ component: Component, title }) => {
   const localize = useSelector((state) => state.localize);
-  const { activeLanguage } = useSelector((state) => state.language);
+  const { activeLanguage, languages } = useSelector((state) => state.language);
   const { publishTermAndConditionPage, termConditionBanner } = useSelector((state) => state.termAndCondition);
   const { staticPage, homeBannerImage } = useSelector((state) => state.staticPage);
   const translate = getTranslate(localize);
@@ -35,6 +36,11 @@ const Layout = ({ component: Component, title }) => {
     // Reset scroll position on change of routes
     window.scrollTo({ left: 0, top: 0 });
   }, []);
+
+  useEffect(() => {
+    const language = languages.find((language) => language.code === activeLanguage);
+    document.body.dir = getLayoutDirection(language && language.id, languages);
+  }, [activeLanguage, languages]);
 
   // set page title
   useEffect(() => {

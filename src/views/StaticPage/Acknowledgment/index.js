@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 import { getTranslate } from 'react-localize-redux';
 import settings from '../../../settings';
+import { getLayoutDirection } from '../../../utils/layoutDirection';
 import {
   createStaticPage,
   getStaticPage,
@@ -103,9 +104,15 @@ const Acknowledgment = ({ type }) => {
 
   const handleFileChange = (e) => {
     const { name, files } = e.target;
-    setFormFields({ ...formFields, [name]: files[0] });
-
     const file = files[0];
+
+    if (file && !file.type.startsWith('image/')) {
+      e.target.value = '';
+      return;
+    }
+
+    setFormFields({ ...formFields, [name]: file });
+
     if (file) {
       const fileName = file.name;
       const fileSize = file.size;
@@ -217,9 +224,9 @@ const Acknowledgment = ({ type }) => {
   };
 
   return (
-    <div className="no-gutters bg-white p-md-3">
+    <div className="g-0 bg-white p-md-3">
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group as={Row} controlId="formLanguage">
+        <Form.Group className="mb-3" as={Row} controlId="formLanguage">
           <Form.Label column sm={3}>{translate('common.show_language.version')}</Form.Label>
           <Col sm={9}>
             <Select
@@ -233,7 +240,7 @@ const Acknowledgment = ({ type }) => {
             />
           </Col>
         </Form.Group>
-        <Form.Group as={Row} controlId="formFile">
+        <Form.Group className="mb-3" as={Row} controlId="formFile">
           <Form.Label column sm={3}>{translate('static_page.image')}</Form.Label>
           <Col sm={9}>
             <Form.Control.Feedback type="invalid">
@@ -256,7 +263,7 @@ const Acknowledgment = ({ type }) => {
               {enableButtons() && (
                 <>
                   <div className="btn btn-sm bg-white btn-outline-primary text-primary position-relative overflow-hidden">
-                    <BsUpload size={15}/> Upload Image
+                    <BsUpload size={15}/> {translate('common.upload_image')}
                     <input type="file" name="file" className="position-absolute upload-btn" onChange={handleFileChange} accept="image/*" />
                   </div>
                   {fileMaxSizeError && (
@@ -269,10 +276,10 @@ const Acknowledgment = ({ type }) => {
             </div>
           </Col>
         </Form.Group>
-        <Form.Group as={Row} controlId="title">
+        <Form.Group className="mb-3" as={Row} controlId="title">
           <Col sm={3}>
             <Form.Label>{translate('static_page.title')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
           </Col>
           <Col sm={9}>
             <Form.Control
@@ -289,18 +296,20 @@ const Acknowledgment = ({ type }) => {
             </Form.Control.Feedback>
           </Col>
         </Form.Group>
-        <Form.Group as={Row} controlId="content">
+        <Form.Group className="mb-3" as={Row} controlId="content">
           <Col sm={3}>
             <Form.Label>{translate('home_introduction_text')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
           </Col>
           <Col sm={9}>
             <Editor
+              key={`editor-${language}`}
               apiKey={settings.tinymce.apiKey}
               name="content"
               isInvalid={errorContent}
               value={content}
               init={{
+                directionality: getLayoutDirection(language, languages),
                 image_title: true,
                 automatic_uploads: true,
                 file_picker_types: 'image',
@@ -342,7 +351,7 @@ const Acknowledgment = ({ type }) => {
             }
           </Col>
         </Form.Group>
-        <Form.Group as={Row} controlId="formFeatureResource">
+        <Form.Group className="mb-3" as={Row} controlId="formFeatureResource">
           <Form.Label column sm="3">{translate('acknowledgment.hide_contributors')}</Form.Label>
           <Col sm="9">
             <Multiselect
@@ -362,14 +371,16 @@ const Acknowledgment = ({ type }) => {
             <ContributorCard hideContributors={hideContributors} isAdmin={true} />
           </Col>
         </Row>
-        <Form.Group as={Row} controlId="partner_content">
+        <Form.Group className="mb-3" as={Row} controlId="partner_content">
           <Form.Label column sm="3">{translate('static_page_partner_content')}</Form.Label>
           <Col sm="9">
             <Editor
+              key={`editor-${language}`}
               apiKey={settings.tinymce.apiKey}
               name="partner_content"
               value={partnerContent}
               init={{
+                directionality: getLayoutDirection(language, languages),
                 image_title: true,
                 automatic_uploads: true,
                 file_picker_types: 'image',

@@ -141,8 +141,8 @@ const CreateUser = ({ show, handleClose, editId, setType }) => {
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
         <fieldset>
-          <legend className="d-none">Admin type</legend>
-          <Form.Group as={Row}>
+          <legend className="d-none">{translate('common.user.type')}</legend>
+          <Form.Group className="mb-3" as={Row}>
             <>
               <Col xs={5} md={4}>
                 <Form.Check
@@ -153,6 +153,7 @@ const CreateUser = ({ show, handleClose, editId, setType }) => {
                   type="radio"
                   label={translate('common.admin')}
                   id="formGlobalAdmin"
+                  disabled={!!editId}
                 />
               </Col>
               <Col xs={5} md={4}>
@@ -164,17 +165,18 @@ const CreateUser = ({ show, handleClose, editId, setType }) => {
                   type="radio"
                   label={translate('common.moderator')}
                   id="formModerator"
+                  disabled={!!editId}
                 />
               </Col>
             </>
           </Form.Group>
         </fieldset>
-        <p className="text-muted font-italic">
+        <p className="text-muted fst-italic">
           { hintMessage }
         </p>
-        <Form.Group controlId="formEmail">
+        <Form.Group className="mb-3" controlId="formEmail">
           <Form.Label>{translate('common.email')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           <Form.Control
             name="email"
             onChange={handleChange}
@@ -188,10 +190,10 @@ const CreateUser = ({ show, handleClose, editId, setType }) => {
             {translate('user.error.email')}
           </Form.Control.Feedback>
         </Form.Group>
-        <Form.Row>
-          <Form.Group as={Col} controlId="formLastName">
+        <Row className="gx-2">
+          <Form.Group className="mb-3" as={Col} controlId="formLastName">
             <Form.Label>{translate('common.last_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="last_name"
               onChange={handleChange}
@@ -203,9 +205,9 @@ const CreateUser = ({ show, handleClose, editId, setType }) => {
               {translate('user.error.last_name')}
             </Form.Control.Feedback>
           </Form.Group>
-          <Form.Group as={Col} controlId="formFirstName">
+          <Form.Group className="mb-3" as={Col} controlId="formFirstName">
             <Form.Label>{translate('common.first_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="first_name"
               onChange={handleChange}
@@ -217,20 +219,20 @@ const CreateUser = ({ show, handleClose, editId, setType }) => {
               {translate('user.error.first_name')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group as={Col} controlId="formGender">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group className="mb-3" as={Col} controlId="formGender">
             <Form.Label>{translate('common.gender')}</Form.Label>
             <Select
               classNamePrefix="filter"
               value={settings.genders.options.filter(option => option.value === formFields.gender)}
-              getOptionLabel={option => option.text}
+              getOptionLabel={option => translate(option.text)}
               options={settings.genders.options}
               onChange={(e) => handleSingleSelectChange('gender', e.value)}
-              aria-label="Gender"
+              aria-label={translate('common.gender')}
             />
           </Form.Group>
-        </Form.Row>
+        </Row>
       </Form>
     </Dialog>
   );

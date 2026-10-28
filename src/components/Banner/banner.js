@@ -6,7 +6,7 @@ import { getTranslate } from 'react-localize-redux';
 import PropTypes from 'prop-types';
 import { LIBRARY_TYPES } from '../../variables/library';
 import settings from '../../settings';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { replaceRoute } from '../../utils/route';
 import * as ROUTES from '../../variables/routes';
 import { setFilterExercises } from '../../store/exercise/actions';
@@ -15,7 +15,7 @@ import { setFilterQuestionnaires } from '../../store/questionnaire/actions';
 
 const Banner = ({ bannerImagePath, isHome, title, introductionText, isAcknowledgment }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const localize = useSelector((state) => state.localize);
   const { activeLanguage } = useSelector((state) => state.language);
   const translate = getTranslate(localize);
@@ -42,7 +42,7 @@ const Banner = ({ bannerImagePath, isHome, title, introductionText, isAcknowledg
       dispatch(setFilterQuestionnaires(formFields));
     }
 
-    history.push(`${replaceRoute(ROUTES.LIBRARY, activeLanguage)}#${formFields.type}`);
+    navigate(`${replaceRoute(ROUTES.LIBRARY, activeLanguage)}#${formFields.type}`);
   };
 
   return (
@@ -58,19 +58,18 @@ const Banner = ({ bannerImagePath, isHome, title, introductionText, isAcknowledg
 
                   {isHome && (
                     <Form className="search-form" onSubmit={handleSubmit}>
-                      <Form.Group className="d-flex justify-content-center">
+                      <Form.Group className="mb-3 d-flex justify-content-center">
                         {settings.libraryTypes.options.map((type) => (
                           <Form.Check
                             id={type.text}
                             name="type"
                             key={type.text}
-                            className="ml-3 mr-3"
+                            className="ms-3 me-3"
                             value={type.value}
                             checked={formFields.type === type.value}
                             type="radio"
                             label={translate(type.text)}
                             onChange={handleChange}
-                            custom
                           />
                         ))}
                       </Form.Group>
@@ -92,7 +91,7 @@ const Banner = ({ bannerImagePath, isHome, title, introductionText, isAcknowledg
                           variant="link"
                           type="submit"
                         >
-                          <MdSearch size={20} /> <span className="sr-only">{translate('common.search.label')}</span>
+                          <MdSearch size={20} /> <span className="visually-hidden">{translate('common.search.label')}</span>
                         </Button>
                       </div>
                     </Form>
@@ -106,7 +105,7 @@ const Banner = ({ bannerImagePath, isHome, title, introductionText, isAcknowledg
         <div>
           <Container>
             <div className="header-banner__wrapper mx-auto">
-              <h1 className={isHome ? '' : 'mt-4 text-primary'}>{title}</h1>
+              <h1 className={isHome ? '' : 'pt-4 text-primary'}>{title}</h1>
               {isAcknowledgment && (
                 <div className="lead" dangerouslySetInnerHTML={{ __html: introductionText }} />
               )}

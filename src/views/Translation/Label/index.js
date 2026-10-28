@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { withLocalize } from 'react-localize-redux';
 import { useSelector, useDispatch } from 'react-redux';
-import { Form } from 'react-bootstrap';
+import { Form, Row } from 'react-bootstrap';
 
 import CustomTable from 'components/Table';
 import settings from 'settings';
@@ -72,21 +72,21 @@ const Label = ({ translate }) => {
   };
 
   return (
-    <div className="no-gutters bg-white p-md-3">
+    <div className="g-0 bg-white p-md-3">
       <Form>
-        <Form.Row>
-          <Form.Group controlId="formPlateForm" className="col-md-4">
+        <Row className="gx-2">
+          <Form.Group controlId="formPlateForm" className="mb-3 col-md-4">
             <Form.Label>{translate('translations.label.platform')}</Form.Label>
             <Select
               classNamePrefix="filter"
               value={settings.platforms.options.filter(option => option.value === filterPlatform)}
-              getOptionLabel={option => option.text}
+              getOptionLabel={option => translate(option.text)}
               options={settings.platforms.options}
               onChange={(e) => setFilterPlatform(e.value)}
               styles={customSelectStyles}
             />
           </Form.Group>
-        </Form.Row>
+        </Row>
       </Form>
       <CustomTable
         totalCount={totalCount}

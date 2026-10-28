@@ -112,9 +112,15 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
 
   const handleFileChange = (e) => {
     const { name, files } = e.target;
-    setFormFields({ ...formFields, [name]: files[0] });
-
     const file = files[0];
+
+    if (file && !file.type.startsWith('image/')) {
+      e.target.value = '';
+      return;
+    }
+
+    setFormFields({ ...formFields, [name]: file });
+
     if (file) {
       const fileName = file.name;
       const fileSize = (file.size / 1024).toFixed(2);
@@ -161,9 +167,9 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
   };
 
   return (
-    <div className="no-gutters bg-white p-md-3">
+    <div className="g-0 bg-white p-md-3">
       <div className="mb-5">
-        <Form.Group controlId="formFile">
+        <Form.Group className="mb-3" controlId="formFile">
           <Form.Label className="mb-3">{translate('term_and_condition_banner')}</Form.Label>
           <Form.Control.Feedback type="invalid">
             {formFields.file !== undefined
@@ -182,9 +188,9 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
                 </div>
               </div>
             )}
-            <div className="btn bg-white btn-outline-primary text-primary position-relative overflow-hidden mr-3 mt-2 up-load-button-wrapper" role="button" tabIndex="0" onKeyPress={(event) => event.key === 'Enter' && document.getElementById('file').click()}>
-              <BsUpload size={15}/> Upload Image
-              <input type="file" id="file" name="file" className="position-absolute upload-btn" onChange={handleFileChange} accept="image/*" aria-label="Upload" />
+            <div className="btn bg-white btn-outline-primary text-primary position-relative overflow-hidden me-3 mt-2 up-load-button-wrapper" role="button" tabIndex="0" onKeyPress={(event) => event.key === 'Enter' && document.getElementById('file').click()}>
+              <BsUpload size={15}/> {translate('common.upload_image')}
+              <input type="file" id="file" name="file" className="position-absolute upload-btn" onChange={handleFileChange} accept="image/*" aria-label={translate('common.upload_image')} />
             </div>
             {fileMaxSizeError && (
               <div className="error-feedback">
@@ -204,12 +210,12 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
             const action = (
               <>
                 <ViewAction onClick={() => handleViewContent(term.id)} />
-                <PublishAction className="ml-1" onClick={() => handlePublish(term.id)} disabled={publishedDate} />
-                <EditAction className="ml-1" onClick={() => handleRowEdit(term.id)} disabled={publishedDate} />
+                <PublishAction className="ms-1" onClick={() => handlePublish(term.id)} disabled={publishedDate} />
+                <EditAction className="ms-1" onClick={() => handleRowEdit(term.id)} disabled={publishedDate} />
               </>
             );
             const status = term.status && (
-              <Badge pill variant={STATUS_VARIANTS[term.status]}>
+              <Badge pill bg={STATUS_VARIANTS[term.status]}>
                 {translate('term_and_condition.status_' + term.status)}
               </Badge>
             );
@@ -240,7 +246,7 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
           cancelLabel={translate('common.close')}
           onCancel={handleViewContentClose}
         >
-          <Form.Group controlId="formLanguage">
+          <Form.Group className="mb-3" controlId="formLanguage">
             <Form.Label>{translate('common.language')}</Form.Label>
             <Select
               placeholder={translate('placeholder.language')}
@@ -250,7 +256,7 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
               options={languages}
               onChange={(e) => setLanguage(e.id)}
               styles={customSelectStyles}
-              aria-label="Language"
+              aria-label={translate('common.language')}
             />
           </Form.Group>
           <div dangerouslySetInnerHTML={{ __html: termAndCondition.content }} />

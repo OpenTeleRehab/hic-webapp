@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import * as ROUTES from 'variables/routes';
 import { Button, Card, Col, Container, OverlayTrigger, Row, Tooltip } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
@@ -12,7 +12,7 @@ import { MATERIAL_TYPE } from '../../variables/activity';
 
 const Dashboard = () => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
   const { activeLanguage, languages } = useSelector((state) => state.language);
@@ -32,23 +32,23 @@ const Dashboard = () => {
   }, [dispatch, activeLanguage, languages]);
 
   const handleViewDetail = (slug) => {
-    history.push(replaceRoute(ROUTES.LIBRARY_EXERCISE_DETAIL, activeLanguage).replace(':slug', slug));
+    navigate(replaceRoute(ROUTES.LIBRARY_EXERCISE_DETAIL, activeLanguage).replace(':slug', slug));
   };
 
   const handleViewQuestionnaireDetail = (slug) => {
-    history.push(replaceRoute(ROUTES.LIBRARY_QUESTIONNAIRE_DETAIL, activeLanguage).replace(':slug', slug));
+    navigate(replaceRoute(ROUTES.LIBRARY_QUESTIONNAIRE_DETAIL, activeLanguage).replace(':slug', slug));
   };
 
   const handleViewMaterialDetail = (slug) => {
-    history.push(replaceRoute(ROUTES.LIBRARY_EDUCATION_MATERIAL_DETAIL, activeLanguage).replace(':slug', slug));
+    navigate(replaceRoute(ROUTES.LIBRARY_EDUCATION_MATERIAL_DETAIL, activeLanguage).replace(':slug', slug));
   };
 
   const handleContributeResources = () => {
-    history.push(replaceRoute(ROUTES.CONTRIBUTE, activeLanguage));
+    navigate(replaceRoute(ROUTES.CONTRIBUTE, activeLanguage));
   };
 
   const handleViewLibrary = () => {
-    history.push(replaceRoute(ROUTES.LIBRARY, activeLanguage));
+    navigate(replaceRoute(ROUTES.LIBRARY, activeLanguage));
   };
 
   return (
@@ -118,18 +118,18 @@ const Dashboard = () => {
                     {
                       exercise.files.length > 0 && (
                         (exercise.files[0].fileType === 'audio/mpeg' &&
-                          <div className="w-100 pt-5 pl-3 pr-3" onContextMenu={(e) => e.preventDefault()}>
+                          <div className="w-100 pt-5 ps-3 pe-3" onContextMenu={(e) => e.preventDefault()}>
                             <audio controls className="w-100">
                               <source src={`${process.env.REACT_APP_API_BASE_URL}/file/${exercise.files[0].id}`} type="audio/ogg" />
                             </audio>
                           </div>
                         ) ||
                         (exercise.files[0].fileType === 'video/mp4' &&
-                          <img onContextMenu={(e) => e.preventDefault()} className="img-fluid mx-auto d-block" src={`${process.env.REACT_APP_API_BASE_URL}/file/${exercise.files[0].id}?thumbnail=1`} alt="Exercise"
+                          <img onContextMenu={(e) => e.preventDefault()} className="img-fluid mx-auto d-block" src={`${process.env.REACT_APP_API_BASE_URL}/file/${exercise.files[0].id}?thumbnail=1`} alt={translate('library.exercise')}
                           />
                         ) ||
                         ((exercise.files[0].fileType !== 'audio/mpeg' && exercise.files[0].fileType !== 'video/mp4') &&
-                          <img onContextMenu={(e) => e.preventDefault()} className="img-fluid mx-auto d-block" src={`${process.env.REACT_APP_API_BASE_URL}/file/${exercise.files[0].id}`} alt="Exercise"
+                          <img onContextMenu={(e) => e.preventDefault()} className="img-fluid mx-auto d-block" src={`${process.env.REACT_APP_API_BASE_URL}/file/${exercise.files[0].id}`} alt={translate('library.exercise')}
                           />
                         )
                       )
@@ -137,7 +137,7 @@ const Dashboard = () => {
                     {
                       exercise.files.length === 0 && (
                         <div onContextMenu={(e) => e.preventDefault()} className="w-100 h-100 px-2 py-4 text-center d-flex justify-content-center exercise-header">
-                          <img src={'/images/exercise.svg'} alt='exercise' />
+                          <img src={'/images/exercise.svg'} alt={translate('library.exercise')} />
                         </div>
                       )
                     }
@@ -176,11 +176,11 @@ const Dashboard = () => {
                       <img
                         className="img-fluid mx-auto d-block"
                         src={`${process.env.REACT_APP_API_BASE_URL}/file/${material.file.id}?thumbnail=${material.file.hasThumbnail}`}
-                        alt="Material"
+                        alt={translate('library.material')}
                       />
                     ) : (
                       <div className="w-100 h-100 px-2 py-4 text-white bg-primary text-center">
-                        <img src={'/images/education-material-icon.svg'} alt="Education Material" height={64} />
+                        <img src={'/images/education-material-icon.svg'} alt={translate('library.material')} height={64} />
                         <p className="mt-2">{translate('library.material').toUpperCase()}</p>
                       </div>
                     )}
@@ -218,7 +218,7 @@ const Dashboard = () => {
                 <Card className="exercise-card shadow-sm mb-4" onClick={() => handleViewQuestionnaireDetail(questionnaire.slug)}>
                   <div className="card-img bg-light">
                     <div className="w-100 h-100 px-2 py-4 text-center questionnaire-header">
-                      <img src={'/images/questionnaire-icon.svg'} alt="Questionnaire" />
+                      <img src={'/images/questionnaire-icon.svg'} alt={translate('library.questionnaire')} />
                       <p>{translate('library.questionnaire').toUpperCase()}</p>
                     </div>
                   </div>

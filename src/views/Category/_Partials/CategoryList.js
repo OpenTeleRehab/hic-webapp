@@ -80,11 +80,11 @@ const CategoryList = ({ type, translate }) => {
     <>
       <CardGroup className="category-container">
         <Card>
-          <Card.Header className="pl-2 d-flex justify-content-between align-items-start">
-            <h5 className="m-0 text-truncate">{translate('category')}</h5>
+          <Card.Header className="ps-2 d-flex justify-content-between align-items-start">
+            <h5 className="mt-1 text-truncate">{translate('category')}</h5>
             <Button
               variant="outline-primary"
-              className="btn-circle float-right"
+              className="btn-circle float-end"
               onClick={() => handleCreate(activeSub1 ? activeSub1.parent : '')}
             >
               <BsPlus size={20} />
