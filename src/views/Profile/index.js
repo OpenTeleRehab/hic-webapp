@@ -8,10 +8,12 @@ import { updateUserProfile } from 'store/auth/actions';
 import Select from 'react-select';
 import scssColors from 'scss/custom.scss';
 import settings from 'settings';
-import { sendResetPassword } from 'store/user/actions';
+import { useKeycloak } from '@react-keycloak/web';
+import { checkFederatedUser } from 'utils/user';
 
 const Profile = ({ translate }) => {
   const dispatch = useDispatch();
+  const { keycloak } = useKeycloak();
   const history = useHistory();
   const { profile } = useSelector((state) => state.auth);
   const languages = useSelector(state => state.language.languages);
@@ -111,8 +113,9 @@ const Profile = ({ translate }) => {
     }
   };
 
-  const handleSendMail = (id) => {
-    dispatch(sendResetPassword(id));
+  // Keycloak's own "Update password" page (application-initiated action); it returns here afterwards
+  const handleResetPassword = () => {
+    keycloak.login({ action: 'UPDATE_PASSWORD', redirectUri: window.location.href.split('#')[0] });
   };
 
   return (
@@ -197,9 +200,13 @@ const Profile = ({ translate }) => {
             />
           </Form.Group>
         </Form.Row>
-        <Form.Row className="reset-password mb-2">
-          <Button variant="link" className="pl-1" onClick={() => handleSendMail(formFields.id)}>Reset password</Button>
-        </Form.Row>
+        {!checkFederatedUser(formFields.email) && (
+          <Form.Row className="reset-password mb-2">
+            <Button variant="link" className="pl-1" onClick={handleResetPassword}>
+              {translate('common.reset_password')}
+            </Button>
+          </Form.Row>
+        )}
         <Form.Row>
           <Button
             disabled={disabled}
