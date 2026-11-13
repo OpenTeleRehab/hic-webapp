@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, NavLink, withRouter } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { Navbar, Nav, Dropdown, Button } from 'react-bootstrap';
 import * as ROUTES from 'variables/routes';
 import PropTypes from 'prop-types';
@@ -72,9 +72,9 @@ const Navigation = ({ translate }) => {
           <BsChevronDoubleLeft />
         </Button>
       </Navbar.Brand>
-      <Navbar.Toggle aria-controls="basic-navbar-nav ml-auto" />
+      <Navbar.Toggle aria-controls="basic-navbar-nav ms-auto" />
       <Navbar.Collapse id="basic-navbar-nav">
-        <Nav className="ml-auto" variant="pills">
+        <Nav className="ms-auto" variant="pills">
           {
             navItems.map(({ label, to, exact, roles }, key) => {
               if (roles) {
@@ -90,7 +90,7 @@ const Navigation = ({ translate }) => {
               return (
                 <NavLink
                   to={to}
-                  exact={exact}
+                  end={exact}
                   key={key}
                   className="d-flex align-items-center nav-link"
                 >
@@ -109,7 +109,7 @@ const Navigation = ({ translate }) => {
               </Dropdown.Toggle>
 
               <Dropdown.Menu
-                alignRight={true}
+                align="end"
               >
                 <Dropdown.Item as={Link} to={ROUTES.PROFILE}>
                   {translate('common.profile.update')}
@@ -138,4 +138,4 @@ Navigation.propTypes = {
   translate: PropTypes.func
 };
 
-export default withRouter(Navigation);
+export default Navigation;

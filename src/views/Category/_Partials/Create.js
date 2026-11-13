@@ -147,7 +147,7 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Form.Group controlId="formLanguage">
+        <Form.Group className="mb-3" controlId="formLanguage">
           <Form.Label>{translate('common.show_language.version')}</Form.Label>
           <Select
             isDisabled={!editId}
@@ -159,9 +159,9 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
             styles={customSelectStyles}
           />
         </Form.Group>
-        <Form.Group>
+        <Form.Group className="mb-3">
           <Form.Label>{translate(editId ? 'category.title' : 'category.category')}</Form.Label>
-          <span className="text-dark ml-1">*</span>
+          <span className="text-dark ms-1">*</span>
           {!allowNew && !editId &&
           <Select
             placeholder={translate('placeholder.category')}
@@ -196,9 +196,9 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
           </Form.Control.Feedback>
         </Form.Group>
         {!editId &&
-          <Form.Group>
+          <Form.Group className="mb-3">
             <Form.Label>{translate('category.category_value')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               type="text"
               name="category_value"

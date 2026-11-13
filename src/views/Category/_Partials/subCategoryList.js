@@ -49,7 +49,7 @@ const SubCategoryList = ({ type, subCategories, categories, active, setActive, h
               <div>
                 {sub.title}{setActive ? ` (${childSubCategories.length})` : ''}
                 {!sub.is_used && (
-                  <Badge pill variant="light" className="ml-2">
+                  <Badge pill bg="light" className="ms-2">
                     {translate('category.not_inused')}
                   </Badge>
                 )}

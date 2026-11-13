@@ -11,12 +11,13 @@
 
 		.aside {
 			position: fixed;
-			left: 0;
+			inset-inline-start: 0;
 		}
 	}
 
 	&-content {
-		padding: toRem(20) toRem(20) toRem(20) toRem(285);
+		padding: toRem(20);
+		padding-inline-start: toRem(285);
 		width: 100%;
 	}
 

@@ -160,12 +160,12 @@ const User = ({ translate }) => {
         <h1 className="text-primary">{translate('user.management')}</h1>
         <div className="btn-toolbar mb-2 mb-md-0">
           <Button variant="primary" onClick={handleShow}>
-            <BsPlus size={20} className="mr-1" />
+            <BsPlus size={20} className="me-1" />
             {translate('user.new')}
           </Button>
         </div>
       </div>
-      <div className="no-gutters bg-white p-md-3">
+      <div className="g-0 bg-white p-md-3">
         <CustomTable
           pageSize={pageSize}
           setPageSize={setPageSize}
@@ -187,7 +187,7 @@ const User = ({ translate }) => {
                   : <DisabledAction onClick={() => handleSwitchStatus(user.id, 1)} disabled={parseInt(user.id) === parseInt(profile.id)} />
                 }
                 <EditAction onClick={() => handleEdit(user.id)} />
-                <DeleteAction className="ml-1" onClick={() => handleDelete(user.id)} disabled={parseInt(user.id) === parseInt(profile.id) || user.enabled} />
+                <DeleteAction className="ms-1" onClick={() => handleDelete(user.id)} disabled={parseInt(user.id) === parseInt(profile.id) || user.enabled} />
                 {(!isFederatedUser && user.type === USER_GROUPS.MODERATOR) && (
                   <ResetUserOTPAction onClick={() => handleResetUserOTP(user.id)} />
                 )}

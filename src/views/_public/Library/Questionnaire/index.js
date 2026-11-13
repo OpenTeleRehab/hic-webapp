@@ -28,12 +28,12 @@ import { ContextAwareToggle } from 'components/Accordion/ContextAwareToggle';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { replaceRoute } from '../../../../utils/route';
 import * as ROUTES from '../../../../variables/routes';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 let timer = null;
 const Questionnaire = ({ translate, lang }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { activeLanguage } = useSelector(state => state.language);
   const { loading, questionnaires, filters } = useSelector(state => state.questionnaire);
   const { categoryTreeData } = useSelector((state) => state.category);
@@ -74,6 +74,7 @@ const Questionnaire = ({ translate, lang }) => {
     clearTimeout(timer);
     timer = setTimeout(() => {
       dispatch(getQuestionnaires({
+        is_public: true,
         lang: lang,
         filter: formFields,
         categories: serializedSelectedCats,
@@ -103,13 +104,13 @@ const Questionnaire = ({ translate, lang }) => {
   };
 
   const handleViewDetail = (slug) => {
-    history.push(replaceRoute(ROUTES.LIBRARY_QUESTIONNAIRE_DETAIL, activeLanguage).replace(':slug', slug));
+    navigate(replaceRoute(ROUTES.LIBRARY_QUESTIONNAIRE_DETAIL, activeLanguage).replace(':slug', slug));
   };
 
   return (
     <>
       <Row>
-        <Col sm={5} md={4} lg={ window.screen.width >= 1920 ? 2 : 3 } xl={window.screen.width >= 2020 && 2} className="mb-3">
+        <Col md={4} lg={ window.screen.width >= 1920 ? 2 : 3 } xl={window.screen.width >= 2020 && 2} className="mb-3">
           <Card bg="info" className="filter-sidebar">
             <Card.Header>
               <SearchInput
@@ -124,43 +125,39 @@ const Questionnaire = ({ translate, lang }) => {
               <Accordion>
                 {
                   categoryTreeData.map(category => (
-                    <Card key={category.value} className="mb-3 rounded">
-                      <Accordion.Toggle as={Card.Header} eventKey={category.value} className="d-flex align-items-center">
-                        {category.label}
-                        <div className="ml-auto text-nowrap">
-                          <span className="mr-3">
-                            {selectedCategories[category.value] ? selectedCategories[category.value].length : 0}
-                          </span>
-                          <ContextAwareToggle eventKey={category.value} />
-                        </div>
-                      </Accordion.Toggle>
-                      <Accordion.Collapse eventKey={category.value}>
-                        <Card.Body>
-                          <CheckboxTree
-                            nodes={category.children || [] }
-                            checked={selectedCategories[category.value] ? selectedCategories[category.value] : []}
-                            expanded={expanded}
-                            onCheck={checked => handleSetSelectedCategories(category.value, checked)}
-                            onExpand={expanded => setExpanded(expanded)}
-                            icons={{
-                              check: <FaRegCheckSquare size={40} color="black" />,
-                              uncheck: <BsSquare size={40} color="black" />,
-                              halfCheck: <BsDashSquare size={40} color="black" />,
-                              expandClose: <BsCaretRightFill size={40} color="black" />,
-                              expandOpen: <BsCaretDownFill size={40} color="black" />
-                            }}
-                            showNodeIcon={false}
-                          />
-                        </Card.Body>
-                      </Accordion.Collapse>
-                    </Card>
+                    <Accordion.Item key={category.value} eventKey={String(category.value)} className="mb-3 rounded">
+                      <Accordion.Header>
+                        <span className="me-auto">{category.label}</span>
+                        <span className="text-nowrap">
+                          <span className="me-3">{selectedCategories[category.value] ? selectedCategories[category.value].length : 0}</span>
+                          <ContextAwareToggle eventKey={String(category.value)} />
+                        </span>
+                      </Accordion.Header>
+                      <Accordion.Body>
+                        <CheckboxTree
+                          nodes={category.children || [] }
+                          checked={selectedCategories[category.value] ? selectedCategories[category.value] : []}
+                          expanded={expanded}
+                          onCheck={checked => handleSetSelectedCategories(category.value, checked)}
+                          onExpand={expanded => setExpanded(expanded)}
+                          icons={{
+                            check: <FaRegCheckSquare size={40} color="black" />,
+                            uncheck: <BsSquare size={40} color="black" />,
+                            halfCheck: <BsDashSquare size={40} color="black" />,
+                            expandClose: <BsCaretRightFill size={40} color="black" />,
+                            expandOpen: <BsCaretDownFill size={40} color="black" />
+                          }}
+                          showNodeIcon={false}
+                        />
+                      </Accordion.Body>
+                    </Accordion.Item>
                   ))
                 }
               </Accordion>
             </Card.Body>
           </Card>
         </Col>
-        <Col sm={7} md={8} lg={window.screen.width >= 1920 ? 10 : 9} xl={window.screen.width >= 2020 && 10}>
+        <Col md={8} lg={window.screen.width >= 1920 ? 10 : 9} xl={window.screen.width >= 2020 && 10}>
           { questionnaires.length === 0 && (
             <div className="card h-100 d-flex justify-content-center align-items-center">
               <big className="text-muted">{translate('common.no_data')}</big>
@@ -172,7 +169,7 @@ const Questionnaire = ({ translate, lang }) => {
                 dataLength={questionnaires.length}
                 next={fetchMoreData}
                 hasMore={true}
-                loader={loading && <h4>Loading...</h4>}
+                loader={loading && <h4>{translate('common.loading')}</h4>}
                 style={{ overflowX: 'hidden' }}
               >
                 <Row>
@@ -181,7 +178,7 @@ const Questionnaire = ({ translate, lang }) => {
                       <Card className="exercise-card shadow-sm mb-4" onClick={() => handleViewDetail(questionnaire.slug)}>
                         <div className="card-img bg-light">
                           <div className="w-100 h-100 px-2 py-4 text-center questionnaire-header">
-                            <img src={'/images/questionnaire-icon.svg'} alt="Questionnaire" />
+                            <img src={'/images/questionnaire-icon.svg'} alt={translate('library.questionnaire')} />
                             <p>{translate('library.questionnaire').toUpperCase()}</p>
                           </div>
                         </div>

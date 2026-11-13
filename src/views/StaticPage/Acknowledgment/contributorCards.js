@@ -63,7 +63,7 @@ const ContributorCard = ({ hideContributors, isAdmin }) => {
 
           return (
             <Col sm={4} md={window.screen.width === 768 && 6} key={index}>
-              <div className="mb-2 pr-2 d-flex border border-light contributor-card bg-white w-100">
+              <div className="mb-2 pe-2 d-flex border border-light contributor-card bg-white w-100">
                 <div className={`${isAdmin ? 'p-2' : 'p-4'} text-white icon-wrapper`} style={style}>
                   {contributor.isModerator ? (
                     <RiShieldUserFill size={ isAdmin ? 45 : 55} />
@@ -71,17 +71,17 @@ const ContributorCard = ({ hideContributors, isAdmin }) => {
                     <FaUserCircle size={isAdmin ? 45 : 55} />
                   )}
                 </div>
-                <div className={isAdmin ? 'p-1 w-100' : 'pl-3 pt-2 w-100'}>
-                  <div className="ml-2 mt-1 contributor-name">{contributor.name}</div>
+                <div className={isAdmin ? 'p-1 w-100' : 'ps-3 pt-2 w-100'}>
+                  <div className="ms-2 mt-1 contributor-name">{contributor.name}</div>
                   {isAdmin ? (
-                    <div className="mt-2 statistic-text ml-2">
-                      <span className="ml-1"><FaEdit size={17} className="mb-1"/></span>
+                    <div className="mt-2 statistic-text ms-2">
+                      <span className="ms-1"><FaEdit size={17} className="mb-1"/></span>
                       <span>{'- '}{totalUpload}</span>
-                      <span className="ml-2"><FaLanguage size={20} className="mb-1"/></span>
+                      <span className="ms-2"><FaLanguage size={20} className="mb-1"/></span>
                       <span>{' - '}{totalTranslation}</span>
                     </div>
                   ) : (
-                    <ul className="pl-2 mt-2">
+                    <ul className="ps-2 mt-2">
                       <li className="d-flex justify-content-between"><span>{translate('contributor.resources_contributed')}</span> <span>{totalUpload}</span></li>
                       <li className="d-flex justify-content-between"><span>{translate('contributor.translations_approved')}</span> <span>{totalTranslation}</span></li>
                     </ul>

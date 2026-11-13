@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { Switch, Route } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import { Spinner } from 'react-bootstrap';
 
 import DefaultLayout from 'layout/layout';
@@ -270,27 +270,35 @@ const routes = [
 const RouteSwitch = () => {
   const { activeLanguage } = useSelector((state) => state.language);
 
-  const routeComponents = routes.map(({ path, component, exact, type, title, roles }, key) => {
+  const routeComponents = routes.map(({ path, component, type, title, roles }, key) => {
     if (type === PUBLIC) {
       return (
-        <Route exact={!!exact} path={replaceRoute(path, activeLanguage)} key={key}>
-          <DefaultLayout component={component} title={title} />
-        </Route>
+        <Route
+          path={replaceRoute(path, activeLanguage)}
+          key={key}
+          element={<DefaultLayout key={key} component={component} title={title} />}
+        />
       );
     } else {
       return (
-        <PrivateRoute exact={!!exact} path={path} key={key} roles={roles}>
-          <AdminLayout component={component} title={title} />
-        </PrivateRoute>
+        <Route
+          path={path}
+          key={key}
+          element={
+            <PrivateRoute roles={roles}>
+              <AdminLayout key={key} component={component} title={title} />
+            </PrivateRoute>
+          }
+        />
       );
     }
   });
 
   return (
     <Suspense fallback={<Spinner animation="border" />}>
-      <Switch>
+      <Routes>
         {routeComponents}
-      </Switch>
+      </Routes>
     </Suspense>
   );
 };

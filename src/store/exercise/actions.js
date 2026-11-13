@@ -186,12 +186,12 @@ export const getExerciseBySlug = (payload, language) => async dispatch => {
   dispatch(mutation.getExerciseBySlugRequest());
   dispatch(showSpinner(true));
   const data = await Exercise.getExerciseBySlug(payload, language);
-  if (data) {
+  if (data && data.data) {
     dispatch(mutation.getExerciseBySlugSuccess(data.data));
     dispatch(showSpinner(false));
   } else {
     dispatch(mutation.getExerciseBySlugFail());
     dispatch(showSpinner(false));
-    dispatch(showErrorNotification('toast_title.error_message', data.message));
+    dispatch(showErrorNotification('toast_title.error_message', data && data.message));
   }
 };

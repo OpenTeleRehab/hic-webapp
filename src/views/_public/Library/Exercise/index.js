@@ -27,14 +27,14 @@ import _ from 'lodash';
 import { ContextAwareToggle } from 'components/Accordion/ContextAwareToggle';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import * as ROUTES from 'variables/routes';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Spinner from 'react-bootstrap/Spinner';
 import { replaceRoute } from '../../../../utils/route';
 
 let timer = null;
 const Exercise = ({ translate, lang }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { loading, exercises, filters } = useSelector(state => state.exercise);
   const { categoryTreeData } = useSelector((state) => state.category);
   const { activeLanguage } = useSelector((state) => state.language);
@@ -75,6 +75,7 @@ const Exercise = ({ translate, lang }) => {
     clearTimeout(timer);
     timer = setTimeout(() => {
       dispatch(getExercises({
+        is_public: true,
         lang: lang,
         filter: formFields,
         categories: serializedSelectedCats,
@@ -104,13 +105,13 @@ const Exercise = ({ translate, lang }) => {
   };
 
   const handleViewDetail = (slug) => {
-    history.push(replaceRoute(ROUTES.LIBRARY_EXERCISE_DETAIL, activeLanguage).replace(':slug', slug));
+    navigate(replaceRoute(ROUTES.LIBRARY_EXERCISE_DETAIL, activeLanguage).replace(':slug', slug));
   };
 
   return (
     <>
       <Row>
-        <Col sm={5} md={4} lg={ window.screen.width >= 1920 ? 2 : 3 } xl={window.screen.width >= 2020 && 2} className="mb-3">
+        <Col md={4} lg={ window.screen.width >= 1920 ? 2 : 3 } xl={window.screen.width >= 2020 && 2} className="mb-3">
           <Card bg="info" className="filter-sidebar">
             <Card.Header>
               <SearchInput
@@ -125,43 +126,39 @@ const Exercise = ({ translate, lang }) => {
               <Accordion>
                 {
                   categoryTreeData.map(category => (
-                    <Card key={category.value} className="mb-3 rounded">
-                      <Accordion.Toggle as={Card.Header} eventKey={category.value} className="d-flex align-items-center">
-                        {category.label}
-                        <div className="ml-auto text-nowrap">
-                          <span className="mr-3">
-                            {selectedCategories[category.value] ? selectedCategories[category.value].length : 0}
-                          </span>
-                          <ContextAwareToggle eventKey={category.value} />
-                        </div>
-                      </Accordion.Toggle>
-                      <Accordion.Collapse eventKey={category.value}>
-                        <Card.Body>
-                          <CheckboxTree
-                            nodes={category.children || []}
-                            checked={selectedCategories[category.value] ? selectedCategories[category.value] : []}
-                            expanded={expanded}
-                            onCheck={checked => handleSetSelectedCategories(category.value, checked)}
-                            onExpand={expanded => setExpanded(expanded)}
-                            icons={{
-                              check: <FaRegCheckSquare size={40} color="black" />,
-                              uncheck: <BsSquare size={40} color="black" />,
-                              halfCheck: <BsDashSquare size={40} color="black" />,
-                              expandClose: <BsCaretRightFill size={40} color="black" />,
-                              expandOpen: <BsCaretDownFill size={40} color="black" />
-                            }}
-                            showNodeIcon={false}
-                          />
-                        </Card.Body>
-                      </Accordion.Collapse>
-                    </Card>
+                    <Accordion.Item key={category.value} eventKey={String(category.value)} className="mb-3 rounded">
+                      <Accordion.Header>
+                        <span className="me-auto">{category.label}</span>
+                        <span className="text-nowrap">
+                          <span className="me-3">{selectedCategories[category.value] ? selectedCategories[category.value].length : 0}</span>
+                          <ContextAwareToggle eventKey={String(category.value)} />
+                        </span>
+                      </Accordion.Header>
+                      <Accordion.Body>
+                        <CheckboxTree
+                          nodes={category.children || []}
+                          checked={selectedCategories[category.value] ? selectedCategories[category.value] : []}
+                          expanded={expanded}
+                          onCheck={checked => handleSetSelectedCategories(category.value, checked)}
+                          onExpand={expanded => setExpanded(expanded)}
+                          icons={{
+                            check: <FaRegCheckSquare size={40} color="black" />,
+                            uncheck: <BsSquare size={40} color="black" />,
+                            halfCheck: <BsDashSquare size={40} color="black" />,
+                            expandClose: <BsCaretRightFill size={40} color="black" />,
+                            expandOpen: <BsCaretDownFill size={40} color="black" />
+                          }}
+                          showNodeIcon={false}
+                        />
+                      </Accordion.Body>
+                    </Accordion.Item>
                   ))
                 }
               </Accordion>
             </Card.Body>
           </Card>
         </Col>
-        <Col sm={7} md={8} lg={window.screen.width >= 1920 ? 10 : 9} xl={window.screen.width >= 2020 && 10}>
+        <Col md={8} lg={window.screen.width >= 1920 ? 10 : 9} xl={window.screen.width >= 2020 && 10}>
           { exercises.length === 0 && (
             <div className="card h-100 d-flex justify-content-center align-items-center">
               <big className="text-muted">{translate('common.no_data')}</big>
@@ -185,18 +182,18 @@ const Exercise = ({ translate, lang }) => {
                           {
                             exercise.files.length > 0 && (
                               (exercise.files[0].fileType === 'audio/mpeg' &&
-                                <div className="w-100 pt-5 pl-3 pr-3">
+                                <div className="w-100 pt-5 ps-3 pe-3">
                                   <audio controls className="w-100">
                                     <source src={`${process.env.REACT_APP_API_BASE_URL}/file/${exercise.files[0].id}`} type="audio/ogg" />
                                   </audio>
                                 </div>
                               ) ||
                               (exercise.files[0].fileType === 'video/mp4' &&
-                                <img className="img-fluid mx-auto d-block" src={`${process.env.REACT_APP_API_BASE_URL}/file/${exercise.files[0].id}?thumbnail=1`} alt="Exercise"
+                                <img className="img-fluid mx-auto d-block" src={`${process.env.REACT_APP_API_BASE_URL}/file/${exercise.files[0].id}?thumbnail=1`} alt={translate('library.exercise')}
                                 />
                               ) ||
                               ((exercise.files[0].fileType !== 'audio/mpeg' && exercise.files[0].fileType !== 'video/mp4') &&
-                                <img className="img-fluid mx-auto d-block" src={`${process.env.REACT_APP_API_BASE_URL}/file/${exercise.files[0].id}`} alt="Exercise"
+                                <img className="img-fluid mx-auto d-block" src={`${process.env.REACT_APP_API_BASE_URL}/file/${exercise.files[0].id}`} alt={translate('library.exercise')}
                                 />
                               )
                             )
@@ -204,7 +201,7 @@ const Exercise = ({ translate, lang }) => {
                           {
                             exercise.files.length === 0 && (
                               <div className="w-100 h-100 px-2 py-4 text-center d-flex justify-content-center exercise-header">
-                                <img src={'/images/exercise.svg'} alt='exercise' />
+                                <img src={'/images/exercise.svg'} alt={translate('library.exercise')} />
                               </div>
                             )
                           }

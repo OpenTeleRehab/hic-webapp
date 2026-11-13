@@ -4,10 +4,10 @@
 
 .table thead {
 	th {
-		background-color: theme-color('light') !important;
+		background-color: map-get($theme-colors, 'light') !important;
 	}
 	tr.filter th {
-		background-color: theme-color('dark') !important;
+		background-color: map-get($theme-colors, 'dark') !important;
 	}
 }
 
@@ -23,4 +23,34 @@
 }
 .resource-text-wrap {
 	overflow-wrap: break-word;
+}
+
+// DevExpress pager still uses Bootstrap 4 classes (float-right, mr-4, sr-only)
+.dx-g-bs4-paging-panel {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: toRem(8);
+
+	.float-right {
+		margin-inline-start: auto;
+	}
+
+	.mr-4 {
+		margin-inline-end: map-get($spacers, 4);
+	}
+
+	.sr-only {
+		@include visually-hidden;
+	}
+}
+
+.dx-g-bs4-column-chooser-item {
+	display: flex;
+	align-items: center;
+	padding: map-get($spacers, 2) map-get($spacers, 3);
+
+	.dx-g-bs4-column-chooser-checkbox {
+		margin-inline-end: map-get($spacers, 2);
+	}
 }

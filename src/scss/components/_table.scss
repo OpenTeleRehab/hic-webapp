@@ -1,8 +1,17 @@
 .table {
+	> :not(caption) > * > * {
+		padding: 0.75rem;
+	}
+
 	.hover-primary {
 		&:hover {
 			background-color: $secondary;
 			color: $white;
+
+			> * {
+				--bs-table-bg-state: #{$secondary};
+				--bs-table-color-state: #{$white};
+			}
 
 			.position-sticky {
 				background-color: $secondary !important;

@@ -64,14 +64,14 @@ const ViewEducationMaterial = ({ showView, handleViewClose, id }) => {
                     height="678"
                     title={materialFile.fileName}
                   >
-                    <p>This browser does not support PDF!</p>
+                    <p>{translate('common.browser_not_support_pdf')}</p>
                   </iframe>
                 </object>
                 }
 
                 <Form.Text className="text-muted">
                   {translate(materialFile.fileGroupType)}:
-                  <a href={`${process.env.REACT_APP_API_BASE_URL}/file/${materialFile.id}`} target="_blank" rel="noreferrer" className="pl-2">
+                  <a href={`${process.env.REACT_APP_API_BASE_URL}/file/${materialFile.id}`} target="_blank" rel="noreferrer" className="ps-2">
                     {materialFile.fileName}
                   </a>
                 </Form.Text>

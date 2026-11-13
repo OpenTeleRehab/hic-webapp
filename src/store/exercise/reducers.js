@@ -52,6 +52,11 @@ export const exercise = (state = initialState, action) => {
         exerciseBySlug: action.data
       });
     }
+    case 'GET_EXERCISE_BY_SLUG_FAIL': {
+      return Object.assign({}, state, {
+        exerciseBySlug: {}
+      });
+    }
     default:
       return state;
   }

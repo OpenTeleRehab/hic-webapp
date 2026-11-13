@@ -40,6 +40,11 @@ export const questionnaire = (state = initialState, action) => {
         questionnaireBySlug: action.data
       });
     }
+    case 'GET_QUESTIONNAIRE_BY_SLUG_FAIL': {
+      return Object.assign({}, state, {
+        questionnaireBySlug: {}
+      });
+    }
     default:
       return state;
   }
