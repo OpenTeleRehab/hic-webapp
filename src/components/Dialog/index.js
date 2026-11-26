@@ -9,9 +9,9 @@ const Dialog = (props) => {
     title,
     onConfirm,
     onCancel,
-    cancelLabel,
-    confirmLabel,
-    disabled,
+    cancelLabel = <Translate id="common.cancel"/>,
+    confirmLabel = <Translate id="common.create"/>,
+    disabled = false,
     children,
     ...rest
   } = props;
@@ -54,12 +54,6 @@ Dialog.propTypes = {
   cancelLabel: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
   disabled: PropTypes.bool,
   children: PropTypes.oneOfType([PropTypes.func, PropTypes.node])
-};
-
-Dialog.defaultProps = {
-  confirmLabel: <Translate id="common.create"/>,
-  cancelLabel: <Translate id="common.cancel"/>,
-  disabled: false
 };
 
 export default Dialog;

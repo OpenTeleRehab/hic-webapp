@@ -1,5 +1,10 @@
 /* make the customizations */
 
+@function yiq-contrast($background) {
+  $yiq: (red($background) * 299 + green($background) * 587 + blue($background) * 114) * 0.001;
+  @return if($yiq >= 150, $gray-900, $white);
+}
+
 // Font
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap');
 $font-family-base: Nunito, Arial, sans-serif;
@@ -32,6 +37,7 @@ $theme-colors: (
 	"secondary": $secondary,
 	"success": $green,
 	"info": $info,
+	"warning": #ffc107,
 	"danger": $danger,
 	"light": $light,
 	"dark": $dark,

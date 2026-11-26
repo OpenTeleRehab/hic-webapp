@@ -21,7 +21,6 @@
 .top-nav {
   justify-content: flex-end;
   background-color: $dark-blue;
-  padding: 0;
   color: white;
 
   a {
@@ -35,4 +34,9 @@
   right: 0;
   left: 0;
   z-index: 1030;
+}
+
+.form-control,
+.form-check-input  {
+  border:1px solid $light-grey1;
 }

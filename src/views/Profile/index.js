@@ -1,18 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Form } from 'react-bootstrap';
+import { Button, Form, Row } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { FaGlobe } from 'react-icons/fa';
 import { updateUserProfile } from 'store/auth/actions';
 import Select from 'react-select';
 import scssColors from 'scss/custom.scss';
 import settings from 'settings';
-import { sendResetPassword } from 'store/user/actions';
+import { useKeycloak } from '@react-keycloak/web';
+import { checkFederatedUser } from 'utils/user';
 
 const Profile = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const { keycloak } = useKeycloak();
+  const navigate = useNavigate();
   const { profile } = useSelector((state) => state.auth);
   const languages = useSelector(state => state.language.languages);
 
@@ -42,7 +44,7 @@ const Profile = ({ translate }) => {
   };
 
   const handleCancel = () => {
-    history.goBack();
+    navigate(-1);
   };
 
   const handleSave = () => {
@@ -68,7 +70,7 @@ const Profile = ({ translate }) => {
       dispatch(updateUserProfile(data))
         .then((result) => {
           if (result) {
-            history.goBack();
+            navigate(-1);
           }
         });
     }
@@ -111,8 +113,9 @@ const Profile = ({ translate }) => {
     }
   };
 
-  const handleSendMail = (id) => {
-    dispatch(sendResetPassword(id));
+  // Keycloak's own "Update password" page (application-initiated action); it returns here afterwards
+  const handleResetPassword = () => {
+    keycloak.login({ action: 'UPDATE_PASSWORD', redirectUri: window.location.href.split('#')[0] });
   };
 
   return (
@@ -120,11 +123,11 @@ const Profile = ({ translate }) => {
       <div className="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center mb-3">
         <h1 className="text-primary">{translate('common.user_profile')}</h1>
       </div>
-      <Form onKeyPress={(e) => handleFormSubmit(e)} className="my-4 no-gutters bg-white p-4">
-        <Form.Row >
-          <Form.Group className="col-sm-2 md-4" controlId="formLastName">
+      <Form onKeyPress={(e) => handleFormSubmit(e)} className="my-4 g-0 bg-white p-4">
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-2 md-4" controlId="formLastName">
             <Form.Label>{translate('common.last_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="last_name"
               placeholder={translate('placeholder.last_name')}
@@ -137,9 +140,9 @@ const Profile = ({ translate }) => {
               {translate('error.last_name')}
             </Form.Control.Feedback>
           </Form.Group>
-          <Form.Group className="col-sm-2 md-4" controlId="formFirstName">
+          <Form.Group className="mb-3 col-sm-2 md-4" controlId="formFirstName">
             <Form.Label>{translate('common.first_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="first_name"
               placeholder={translate('placeholder.first_name')}
@@ -152,9 +155,9 @@ const Profile = ({ translate }) => {
               {translate('error.first_name')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group className="col-sm-4 md-4" controlId="formEmail">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4 md-4" controlId="formEmail">
             <Form.Label>{translate('common.email')}</Form.Label>
             <Form.Control
               name="email"
@@ -166,24 +169,24 @@ const Profile = ({ translate }) => {
               {translate('error.email')}
             </Form.Control.Feedback>
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group className="col-sm-4 md-4" controlId="formGender">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4 md-4" controlId="formGender">
             <Form.Label>{translate('gender')}</Form.Label>
             <Select
               placeholder={translate('placeholder.gender')}
               classNamePrefix="filter"
               value={settings.genders.options.filter(option => option.value === formFields.gender)}
-              getOptionLabel={option => option.text}
-              options={[{ value: '', text: translate('placeholder.gender') }, ...settings.genders.options]}
+              getOptionLabel={option => translate(option.text)}
+              options={[{ value: '', text: 'placeholder.gender' }, ...settings.genders.options]}
               onChange={(e) => handleSingleSelectChange('gender', e.value)}
             />
           </Form.Group>
-        </Form.Row>
-        <Form.Row>
-          <Form.Group className="col-sm-4 md-4" controlId="formLanguage">
+        </Row>
+        <Row className="gx-2">
+          <Form.Group className="mb-3 col-sm-4 md-4" controlId="formLanguage">
             <Form.Label>
-              <FaGlobe className="mr-1" />
+              <FaGlobe className="me-1" />
               {translate('common.language')}
             </Form.Label>
             <Select
@@ -196,11 +199,15 @@ const Profile = ({ translate }) => {
               styles={customSelectStyles}
             />
           </Form.Group>
-        </Form.Row>
-        <Form.Row className="reset-password mb-2">
-          <Button variant="link" className="pl-1" onClick={() => handleSendMail(formFields.id)}>Reset password</Button>
-        </Form.Row>
-        <Form.Row>
+        </Row>
+        {!checkFederatedUser(formFields.email) && (
+          <div className="reset-password mb-2">
+            <Button variant="link" className="ps-1" onClick={handleResetPassword}>
+              {translate('common.reset_password')}
+            </Button>
+          </div>
+        )}
+        <div>
           <Button
             disabled={disabled}
             type="button"
@@ -211,13 +218,13 @@ const Profile = ({ translate }) => {
           </Button>
 
           <Button
-            className="ml-2"
+            className="ms-2"
             variant="outline-dark"
             onClick={handleCancel}
           >
             {translate('common.cancel')}
           </Button>
-        </Form.Row>
+        </div>
       </Form>
     </>
   );

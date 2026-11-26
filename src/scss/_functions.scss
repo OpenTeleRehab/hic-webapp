@@ -1,4 +1,6 @@
+@use 'sass:math';
+
 // Convert px to rem
 @function toRem($pxval) {
-  @return ($pxval / 16) * 1rem;
+  @return math.div($pxval, 16) * 1rem;
 }

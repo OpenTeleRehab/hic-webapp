@@ -5,7 +5,7 @@ import { Row, Col, Card, Form, Accordion } from 'react-bootstrap';
 
 import * as ROUTES from 'variables/routes';
 import { useDispatch, useSelector } from 'react-redux';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import CustomTable from 'components/Table';
 import SearchInput from 'components/Form/SearchInput';
@@ -33,7 +33,7 @@ import { getContributors } from '../../../store/contributor/actions';
 let timer = null;
 const EducationMaterial = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
 
   const [formFields, setFormFields] = useState({
     search_value: ''
@@ -146,12 +146,12 @@ const EducationMaterial = ({ translate }) => {
   };
 
   const handleRowClick = (row) => {
-    history.push(ROUTES.ADMIN_RESOURCES_EDUCATION_MATERIAL_EDIT.replace(':id', row.id));
+    navigate(ROUTES.ADMIN_RESOURCES_EDUCATION_MATERIAL_EDIT.replace(':id', row.id));
   };
 
   return (
     <>
-      <Row className="no-gutters bg-white">
+      <Row className="g-0 bg-white">
         <Col sm={5} md={4} lg={3}>
           <Card bg="info h-100">
             <Card.Header>
@@ -164,7 +164,7 @@ const EducationMaterial = ({ translate }) => {
               />
             </Card.Header>
             <Card.Body>
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Form.Label>{translate('common.language')}</Form.Label>
                 <Select
                   classNamePrefix="filter"
@@ -178,36 +178,32 @@ const EducationMaterial = ({ translate }) => {
               <Accordion>
                 {
                   categoryTreeData.map(category => (
-                    <Card key={category.value} className="mb-3 rounded">
-                      <Accordion.Toggle as={Card.Header} eventKey={category.value} className="d-flex align-items-center">
-                        {category.label}
-                        <div className="ml-auto text-nowrap">
-                          <span className="mr-3">
-                            {selectedCategories[category.value] ? selectedCategories[category.value].length : 0}
-                          </span>
-                          <ContextAwareToggle eventKey={category.value} />
-                        </div>
-                      </Accordion.Toggle>
-                      <Accordion.Collapse eventKey={category.value}>
-                        <Card.Body>
-                          <CheckboxTree
-                            nodes={category.children || []}
-                            checked={selectedCategories[category.value] ? selectedCategories[category.value] : []}
-                            expanded={expanded}
-                            onCheck={checked => handleSetSelectedCategories(category.value, checked)}
-                            onExpand={expanded => setExpanded(expanded)}
-                            icons={{
-                              check: <FaRegCheckSquare size={40} color="black" />,
-                              uncheck: <BsSquare size={40} color="black" />,
-                              halfCheck: <BsDashSquare size={40} color="black" />,
-                              expandClose: <BsCaretRightFill size={40} color="black" />,
-                              expandOpen: <BsCaretDownFill size={40} color="black" />
-                            }}
-                            showNodeIcon={false}
-                          />
-                        </Card.Body>
-                      </Accordion.Collapse>
-                    </Card>
+                    <Accordion.Item key={category.value} eventKey={String(category.value)} className="mb-3 rounded">
+                      <Accordion.Header>
+                        <span className="me-auto">{category.label}</span>
+                        <span className="text-nowrap">
+                          <span className="me-3">{selectedCategories[category.value] ? selectedCategories[category.value].length : 0}</span>
+                          <ContextAwareToggle eventKey={String(category.value)} />
+                        </span>
+                      </Accordion.Header>
+                      <Accordion.Body>
+                        <CheckboxTree
+                          nodes={category.children || []}
+                          checked={selectedCategories[category.value] ? selectedCategories[category.value] : []}
+                          expanded={expanded}
+                          onCheck={checked => handleSetSelectedCategories(category.value, checked)}
+                          onExpand={expanded => setExpanded(expanded)}
+                          icons={{
+                            check: <FaRegCheckSquare size={40} color="black" />,
+                            uncheck: <BsSquare size={40} color="black" />,
+                            halfCheck: <BsDashSquare size={40} color="black" />,
+                            expandClose: <BsCaretRightFill size={40} color="black" />,
+                            expandOpen: <BsCaretDownFill size={40} color="black" />
+                          }}
+                          showNodeIcon={false}
+                        />
+                      </Accordion.Body>
+                    </Accordion.Item>
                   ))
                 }
               </Accordion>
@@ -233,7 +229,7 @@ const EducationMaterial = ({ translate }) => {
                   {educationMaterial.status === STATUS.pending && <BiEdit size={25} className="btn-warning-info" />}
                   {!_.isEmpty(educationMaterial.edit_translations) && educationMaterial.status === STATUS.approved &&
                     <div className="d-flex justify-content-center align-items-center">
-                      <span className="mr-2">{educationMaterial.edit_translations.length}</span>
+                      <span className="me-2">{educationMaterial.edit_translations.length}</span>
                       <FaLanguage size={26} className="btn-warning-info" />
                     </div>
                   }
@@ -243,22 +239,10 @@ const EducationMaterial = ({ translate }) => {
                 id: educationMaterial.id,
                 title: educationMaterial.title,
                 status: renderStatusBadge(educationMaterial),
-                uploaded_by: <span className="resource-text-wrap"
-                  dangerouslySetInnerHTML={{
-                    __html: educationMaterial.uploaded_by
-                  }}
-                />,
-                uploaded_by_email: <span className="resource-text-wrap"
-                  dangerouslySetInnerHTML={{
-                    __html: educationMaterial.uploaded_by_email
-                  }}
-                />,
+                uploaded_by: <span className="resource-text-wrap">{educationMaterial.uploaded_by}</span>,
+                uploaded_by_email: <span className="resource-text-wrap">{educationMaterial.uploaded_by_email}</span>,
                 uploaded_date: educationMaterial.uploaded_date,
-                reviewed_by: <span className="resource-text-wrap"
-                  dangerouslySetInnerHTML={{
-                    __html: educationMaterial.reviewed_by
-                  }}
-                />,
+                reviewed_by: <span className="resource-text-wrap">{educationMaterial.reviewed_by}</span>,
                 action
               };
             })}

@@ -14,7 +14,7 @@ import { FaLanguage } from 'react-icons/fa';
 
 const { Option } = components;
 
-const SelectLanguage = ({ translate, resource, setLanguage, setEditTranslationIndex, setEditTranslations, isDisabled }) => {
+const SelectLanguage = ({ translate, resource, language, setLanguage, setEditTranslationIndex, setEditTranslations, isDisabled }) => {
   const { languages } = useSelector(state => state.language);
   const [selected, setSelected] = useState({});
   const [editings, setEditings] = useState([]);
@@ -44,11 +44,12 @@ const SelectLanguage = ({ translate, resource, setLanguage, setEditTranslationIn
 
   useEffect(() => {
     if (languages.length) {
-      setSelected(languages[0]);
-      setLanguage(languages[0]);
+      const lang = languages.find(item => language && item.id.toString() === language.toString()) || languages[0];
+      setSelected(lang);
+      setLanguage(lang);
     }
     // eslint-disable-next-line
-  }, [languages]);
+  }, [languages, language]);
 
   useEffect(() => {
     if (resource) {
@@ -159,7 +160,8 @@ SelectLanguage.propTypes = {
   setLanguage: PropTypes.func,
   setEditTranslationIndex: PropTypes.number,
   setEditTranslations: PropTypes.array,
-  isDisabled: PropTypes.bool
+  isDisabled: PropTypes.bool,
+  language: PropTypes.string
 };
 
 export default SelectLanguage;

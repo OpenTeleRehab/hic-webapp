@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useLocation, useHistory, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { LIBRARY_TYPES } from '../../../variables/library';
 import CreateExercise from './Exercises/create';
 import { Form } from 'react-bootstrap';
@@ -25,7 +25,7 @@ const Contribute = () => {
   const [isShowConfirmSubmissionModal, setIsShowConfirmSubmissionModal] = useState(false);
   const [isShowConfirmTranslationSubmissionModal, setIsShowConfirmTranslationSubmissionModal] = useState(false);
   const [resourceType, setResourceType] = useState('');
-  const history = useHistory();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (hash.includes('#' + LIBRARY_TYPES.MATERIAL) || pathname.includes(LIBRARY_TYPES.MATERIAL)) {
@@ -39,18 +39,18 @@ const Contribute = () => {
 
   const handleChange = (e) => {
     const { value } = e.target;
-    history.push(`${replaceRoute(ROUTES.CONTRIBUTE, activeLanguage)}#${value}`);
+    navigate(`${replaceRoute(ROUTES.CONTRIBUTE, activeLanguage)}#${value}`);
   };
 
   const handleCancelConfirmSubmission = () => {
     setIsShowConfirmSubmissionModal(false);
     setIsShowConfirmTranslationSubmissionModal(false);
     if (resourceType === LIBRARY_TYPES.EXERCISE) {
-      history.push(replaceRoute(ROUTES.LIBRARY, activeLanguage));
+      navigate(replaceRoute(ROUTES.LIBRARY, activeLanguage));
     } else if (resourceType === LIBRARY_TYPES.MATERIAL) {
-      history.push(replaceRoute(ROUTES.LIBRARY_EDUCATION, activeLanguage));
+      navigate(replaceRoute(ROUTES.LIBRARY_EDUCATION, activeLanguage));
     } else {
-      history.push(replaceRoute(ROUTES.LIBRARY_QUESTIONNAIRE, activeLanguage));
+      navigate(replaceRoute(ROUTES.LIBRARY_QUESTIONNAIRE, activeLanguage));
     }
   };
 
@@ -61,25 +61,24 @@ const Contribute = () => {
       </div>
 
       <div className="main-entry__content">
-        <p className="lead text-center">The Open Library is a center of free and accessible resources for rehabilitation and physiotherapy. The library collects these materials in various forms and made available for public use.</p>
-        <p className="lead text-center">You can contribute to the library by clicking on the <a href={replaceRoute(ROUTES.CONTRIBUTE, activeLanguage)}>Contribute</a> menu above.</p>
+        <p className="lead text-center">{translate('contribute.intro')}</p>
+        <p className="lead text-center">{translate('contribute.intro.link', { link: <a href={replaceRoute(ROUTES.CONTRIBUTE, activeLanguage)}>{translate('contribute')}</a> })}</p>
 
         <Form className="pt-5">
-          <h2 className="text-primary mb-5">Choose content to upload</h2>
+          <h2 className="text-primary mb-5">{translate('contribute.choose_content')}</h2>
 
-          <Form.Group className="d-flex justify-content-center">
+          <Form.Group className="mb-3 d-flex justify-content-center">
             {settings.libraryTypes.options.map((type) => (
               <Form.Check
                 name="type"
                 id={type.text}
                 key={type.text}
-                className="ml-3 mr-3"
+                className="ms-3 me-3"
                 value={type.value}
                 checked={view === type.value}
                 disabled={editItem || id}
                 type="radio"
                 label={translate(type.text)}
-                custom
                 onChange={handleChange}
               />
             ))}

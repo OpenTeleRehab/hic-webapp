@@ -7,15 +7,15 @@ const settings = {
   isoCodeLength: 2,
   genders: {
     options: [
-      { text: 'Male', value: 'male' },
-      { text: 'Female', value: 'female' },
-      { text: 'Other', value: 'other' }
+      { text: 'common.male', value: 'male' },
+      { text: 'common.female', value: 'female' },
+      { text: 'common.other', value: 'other' }
     ]
   },
   platforms: {
     options: [
-      { text: 'Admin portal', value: 'admin_portal' },
-      { text: 'Public portal', value: 'public_portal' }
+      { text: 'translations.platform.admin_portal', value: 'admin_portal' },
+      { text: 'translations.platform.public_portal', value: 'public_portal' }
     ]
   },
   libraryTypes: {
@@ -37,7 +37,10 @@ const settings = {
       'insertdatetime media table paste code help wordcount'
     ],
     contentStyle: 'body { font-size:14px; }',
-    toolbar: 'undo redo | formatselect | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | link image | code | help'
+    toolbar: 'undo redo | formatselect | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | link image | code | help',
+    // Store uploaded images as full URLs (https://host/api/library/file/1).
+    relativeUrls: false,
+    removeScriptHost: false
   },
   minAge: 0,
   maxAge: 80,

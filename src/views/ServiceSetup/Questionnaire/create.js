@@ -7,11 +7,10 @@ import {
   Form,
   Row,
   Accordion,
-  Card,
   Alert
 } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useHistory, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import * as ROUTES from '../../../variables/routes';
 import {
   createQuestionnaire,
@@ -48,10 +47,13 @@ import settings from '../../../settings';
 
 const CreateQuestionnaire = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { id } = useParams();
   const { questionnaire, editTranslation } = useSelector(state => state.questionnaire);
   const { categoryTreeData } = useSelector((state) => state.category);
+  const { profile } = useSelector((state) => state.auth);
+  const filters = useSelector(state => state.questionnaire.filters);
+  const initialLanguageId = id ? (filters.lang || (profile && profile.language_id)) : null;
   const [language, setLanguage] = useState({});
   const [formFields, setFormFields] = useState({
     id: '',
@@ -80,7 +82,7 @@ const CreateQuestionnaire = ({ translate }) => {
   }, [language, dispatch]);
 
   useEffect(() => {
-    if (id && language) {
+    if (id && language.id) {
       dispatch(getQuestionnaire(id, language.id));
     }
   }, [id, language, dispatch]);
@@ -262,7 +264,7 @@ const CreateQuestionnaire = ({ translate }) => {
           dispatch(updateQuestionnaire(id, { ...formFields, categories: serializedSelectedCats, lang: language.id, questions }))
             .then(result => {
               if (result) {
-                history.push(ROUTES.SERVICE_SETUP_QUESTIONNAIRE);
+                navigate(ROUTES.SERVICE_SETUP_QUESTIONNAIRE);
               }
               setIsLoading(false);
             });
@@ -271,7 +273,7 @@ const CreateQuestionnaire = ({ translate }) => {
         dispatch(createQuestionnaire({ ...formFields, categories: serializedSelectedCats, lang: language.id, questions }))
           .then(result => {
             if (result) {
-              history.push(ROUTES.SERVICE_SETUP_QUESTIONNAIRE);
+              navigate(ROUTES.SERVICE_SETUP_QUESTIONNAIRE);
             }
             setIsLoading(false);
           });
@@ -302,7 +304,7 @@ const CreateQuestionnaire = ({ translate }) => {
   const handleDeleteDialogConfirm = () => {
     dispatch(deleteQuestionnaire(questionnaire.id)).then(result => {
       if (result) {
-        history.push(ROUTES.ADMIN_RESOURCES_QUESTIONNAIRE);
+        navigate(ROUTES.ADMIN_RESOURCES_QUESTIONNAIRE);
       }
     });
   };
@@ -362,14 +364,15 @@ const CreateQuestionnaire = ({ translate }) => {
         </Alert>
       )}
 
-      <Form onKeyPress={(e) => handleFormSubmit(e)} className="no-gutters bg-white p-4">
+      <Form onKeyPress={(e) => handleFormSubmit(e)} className="g-0 bg-white p-4">
         <Row>
           <Col sm={12} xl={11}>
-            <Form.Group controlId="formLanguage">
+            <Form.Group className="mb-3" controlId="formLanguage">
               <Form.Label>{translate('common.language')}</Form.Label>
               <SelectLanguage
                 translate={translate}
                 resource={questionnaire}
+                language={initialLanguageId ? initialLanguageId.toString() : null}
                 setLanguage={setLanguage}
                 setEditTranslationIndex={setEditTranslationIndex}
                 setEditTranslations={setEditTranslations}
@@ -377,9 +380,9 @@ const CreateQuestionnaire = ({ translate }) => {
               />
             </Form.Group>
 
-            <Form.Group controlId="formTitle">
+            <Form.Group className="mb-3" controlId="formTitle">
               <Form.Label>{translate('questionnaire.title')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               {showFallbackText && questionnaire.fallback &&
                 <FallbackText translate={translate} text={questionnaire.fallback.title} />
               }
@@ -397,7 +400,7 @@ const CreateQuestionnaire = ({ translate }) => {
               </Form.Control.Feedback>
             </Form.Group>
 
-            <Form.Group controlId={'formDescription'}>
+            <Form.Group className="mb-3" controlId={'formDescription'}>
               <Form.Label>{translate('questionnaire.description')}</Form.Label>
               {showFallbackText && questionnaire.fallback &&
                 <FallbackText translate={translate} text={questionnaire.fallback.description} />
@@ -413,39 +416,32 @@ const CreateQuestionnaire = ({ translate }) => {
             </Form.Group>
 
             {!isEditingTranslation &&
-              <Accordion className="mb-3" defaultActiveKey={1}>
+              <Accordion className="mb-3" defaultActiveKey="1">
                 {
                   categoryTreeData.map((category, index) => (
-                    <Card key={index}>
-                      <Accordion.Toggle as={Card.Header} eventKey={index + 1} className="d-flex align-items-center">
-                        {category.label}
-                        <div className="ml-auto">
-                          <span className="mr-3">
-                            {selectedCategories[category.value] ? selectedCategories[category.value].length : 0} {translate('category.selected')}
-                          </span>
-                          <ContextAwareToggle eventKey={index + 1} />
-                        </div>
-                      </Accordion.Toggle>
-                      <Accordion.Collapse eventKey={index + 1}>
-                        <Card.Body>
-                          <CheckboxTree
-                            nodes={category.children || []}
-                            checked={selectedCategories[category.value] ? selectedCategories[category.value] : []}
-                            expanded={expanded}
-                            onCheck={(checked) => handleSetSelectedCategories(category.value, checked)}
-                            onExpand={expanded => setExpanded(expanded)}
-                            icons={{
-                              check: <FaRegCheckSquare size={40} color="black" />,
-                              uncheck: <BsSquare size={40} color="black" />,
-                              halfCheck: <BsDashSquare size={40} color="black" />,
-                              expandClose: <BsCaretRightFill size={40} color="black" />,
-                              expandOpen: <BsCaretDownFill size={40} color="black" />
-                            }}
-                            showNodeIcon={false}
-                          />
-                        </Card.Body>
-                      </Accordion.Collapse>
-                    </Card>
+                    <Accordion.Item key={index} eventKey={String(index + 1)}>
+                      <Accordion.Header>
+                        <span className="me-auto">{category.label}</span>
+                        <span>{selectedCategories[category.value] ? selectedCategories[category.value].length : 0} {translate('category.selected')} <ContextAwareToggle eventKey={String(index + 1)} /></span>
+                      </Accordion.Header>
+                      <Accordion.Body>
+                        <CheckboxTree
+                          nodes={category.children || []}
+                          checked={selectedCategories[category.value] ? selectedCategories[category.value] : []}
+                          expanded={expanded}
+                          onCheck={(checked) => handleSetSelectedCategories(category.value, checked)}
+                          onExpand={expanded => setExpanded(expanded)}
+                          icons={{
+                            check: <FaRegCheckSquare size={40} color="black" />,
+                            uncheck: <BsSquare size={40} color="black" />,
+                            halfCheck: <BsDashSquare size={40} color="black" />,
+                            expandClose: <BsCaretRightFill size={40} color="black" />,
+                            expandOpen: <BsCaretDownFill size={40} color="black" />
+                          }}
+                          showNodeIcon={false}
+                        />
+                      </Accordion.Body>
+                    </Accordion.Item>
                   ))
                 }
                 <span className={errorClass}>
@@ -469,16 +465,13 @@ const CreateQuestionnaire = ({ translate }) => {
             />
             {!isEditingTranslation &&
               <div className="sticky-bottom d-flex justify-content-between">
-                <div className="py-1 px-1">
-                  <Button
-                    variant="link btn-lg"
-                    onClick={handleAddQuestion}
-                    className="py-1"
-                    disabled={disabledEditing()}
-                  >
-                    <BsPlusCircle size={20} /> {translate('questionnaire.new.question')}
-                  </Button>
-                </div>
+                <Button
+                  variant="link btn-lg"
+                  onClick={handleAddQuestion}
+                  disabled={disabledEditing()}
+                >
+                  <BsPlusCircle size={20} className="mb-1" /> {translate('questionnaire.new.question')}
+                </Button>
                 <div className="py-2 questionnaire-save-cancel-wrapper px-3">
                   { !id && (
                     <Button onClick={handleSave} disabled={isLoading || disabledEditing()}>
@@ -495,7 +488,7 @@ const CreateQuestionnaire = ({ translate }) => {
                       {questionnaire.status === STATUS.rejected &&
                         <Button
                           onClick={() => setShowDeleteDialog(true)}
-                          className="ml-2"
+                          className="ms-2"
                           variant="outline-danger"
                           disabled={isLoading || disabledEditing()}
                         >
@@ -506,7 +499,7 @@ const CreateQuestionnaire = ({ translate }) => {
                       {(questionnaire.status === STATUS.pending || questionnaire.status === STATUS.approved) &&
                         <Button
                           onClick={handleReject}
-                          className="ml-2"
+                          className="ms-2"
                           variant="outline-primary"
                           disabled={isLoading || disabledEditing()}
                         >
@@ -516,7 +509,7 @@ const CreateQuestionnaire = ({ translate }) => {
                     </>
                   )}
                   <Button
-                    className="ml-2"
+                    className="ms-2"
                     variant="outline-dark"
                     as={Link}
                     to={ROUTES.SERVICE_SETUP_QUESTIONNAIRE}
@@ -551,7 +544,7 @@ const CreateQuestionnaire = ({ translate }) => {
                       {enableDelete() &&
                         <Button
                           onClick={() => setShowDeleteDialog(true)}
-                          className="ml-2"
+                          className="ms-2"
                           variant="outline-danger"
                           disabled={isLoading || disabledEditing()}
                         >
@@ -562,7 +555,7 @@ const CreateQuestionnaire = ({ translate }) => {
                       {enableReject() &&
                         <Button
                           onClick={handleReject}
-                          className="ml-2"
+                          className="ms-2"
                           variant="outline-primary"
                           disabled={isLoading || disabledEditing()}
                         >
@@ -573,7 +566,7 @@ const CreateQuestionnaire = ({ translate }) => {
                   )}
 
                   <Button
-                    className="ml-2"
+                    className="ms-2"
                     variant="outline-dark"
                     as={Link}
                     to={ROUTES.SERVICE_SETUP_QUESTIONNAIRE}

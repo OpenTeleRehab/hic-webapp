@@ -1,0 +1,33 @@
+.rtl,
+[dir="rtl"] {
+	.category {
+		&-container {
+			& > .card {
+				&:not(:first-child) {
+					& > .card-header {
+						&::before,
+						&::after {
+							left: auto;
+							right: -15px;
+						}
+						&::before {
+							transform: skew(-35deg);
+						}
+						&::after {
+							transform: skew(35deg);
+						}
+					}
+				}
+			}
+		}
+	}
+	.react {
+		&-checkbox {
+			&-tree {
+				ol {
+					padding: 0;
+				}
+			}
+		}
+	}
+}

@@ -16,6 +16,26 @@
 			}
 		}
 	}
+
+	.accordion-button {
+		background-color: rgba($black, .03);
+		color: $body-color;
+		padding: .75rem 1.25rem;
+		box-shadow: none;
+
+		&::after {
+			display: none;
+		}
+
+		&:not(.collapsed),
+		&:hover {
+			color: $primary;
+		}
+
+		&:focus {
+			box-shadow: none;
+		}
+	}
 }
 
 @include media-breakpoint-up(lg) {

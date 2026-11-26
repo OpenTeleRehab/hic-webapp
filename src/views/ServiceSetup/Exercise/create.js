@@ -12,7 +12,7 @@ import {
   Accordion,
   Alert
 } from 'react-bootstrap';
-import { Link, useHistory, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   BsUpload,
@@ -55,13 +55,15 @@ import settings from '../../../settings';
 
 const CreateExercise = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { id } = useParams();
 
   const { profile } = useSelector((state) => state.auth);
   const { exercise, editTranslation } = useSelector(state => state.exercise);
+  const filters = useSelector(state => state.exercise.filters);
   const { categoryTreeData } = useSelector((state) => state.category);
 
+  const initialLanguageId = id ? (filters.lang || (profile && profile.language_id)) : null;
   const [language, setLanguage] = useState({});
   const [formFields, setFormFields] = useState({
     title: '',
@@ -111,7 +113,7 @@ const CreateExercise = ({ translate }) => {
   }, [categoryTreeData]);
 
   useEffect(() => {
-    if (id && language) {
+    if (id && language.id) {
       dispatch(getExercise(id, language.id));
     }
   }, [id, language, dispatch]);
@@ -327,7 +329,7 @@ const CreateExercise = ({ translate }) => {
         } else {
           dispatch(approveExercise(id, payload, mediaUploads)).then(result => {
             if (result) {
-              history.push(ROUTES.ADMIN_RESOURCES);
+              navigate(ROUTES.ADMIN_RESOURCES);
             }
             setIsLoading(false);
           });
@@ -342,7 +344,7 @@ const CreateExercise = ({ translate }) => {
         dispatch(createExercise({ ...payload, ...contributor }, mediaUploads))
           .then(result => {
             if (result) {
-              history.push(ROUTES.ADMIN_RESOURCES);
+              navigate(ROUTES.ADMIN_RESOURCES);
             }
             setIsLoading(false);
           });
@@ -363,7 +365,7 @@ const CreateExercise = ({ translate }) => {
       setIsLoading(true);
       dispatch(rejectExercise(id)).then(result => {
         if (result) {
-          dispatch(getExercise(id, language));
+          dispatch(getExercise(id, language.id));
         }
         setIsLoading(false);
       });
@@ -373,18 +375,17 @@ const CreateExercise = ({ translate }) => {
   const handleDeleteDialogConfirm = () => {
     dispatch(deleteExercise(exercise.id)).then(result => {
       if (result) {
-        history.push(ROUTES.ADMIN_RESOURCES);
+        navigate(ROUTES.ADMIN_RESOURCES);
       }
     });
   };
 
   const handleFileChange = (e) => {
-    const files = e.target.files;
-    const fileObj = [];
-    fileObj.push(files);
-    let i;
-    for (i = 0; i < fileObj[0].length; i++) {
-      const file = fileObj[0][i];
+    const files = Array.from(e.target.files);
+    e.target.value = '';
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
       const fileName = file.name;
       const fileSize = file.size;
       const fileType = file.type;
@@ -453,7 +454,7 @@ const CreateExercise = ({ translate }) => {
       )}
 
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Row className="no-gutters bg-white">
+        <Row className="g-0 bg-white">
           <Col sm={4} xl={3} className="p-4">
             <h5 className="text-primary">{translate('common.media')}</h5>
 
@@ -497,7 +498,7 @@ const CreateExercise = ({ translate }) => {
             {!isEditingTranslation &&
               <>
                 <div className="btn btn-sm bg-primary text-white position-relative overflow-hidden">
-                  <BsUpload size={15}/> Upload Image
+                  <BsUpload size={15}/> {translate('common.upload_image')}
                   <input type="file" name="file" className="position-absolute upload-btn" onChange={handleFileChange} multiple accept="audio/*, video/*, image/*" disabled={disabledEditing()} />
                 </div>
                 <div className={mediaUploadsError ? 'd-block invalid-feedback' : 'invalid-feedback'}>
@@ -508,11 +509,12 @@ const CreateExercise = ({ translate }) => {
           </Col>
           <Col sm={7} xl={8} className="p-4">
             <h5 className="text-primary">{translate('common.information')}</h5>
-            <Form.Group controlId="formLanguage">
+            <Form.Group className="mb-3" controlId="formLanguage">
               <Form.Label>{translate('common.language')}</Form.Label>
               <SelectLanguage
                 translate={translate}
                 resource={exercise}
+                language={initialLanguageId ? initialLanguageId.toString() : null}
                 setLanguage={setLanguage}
                 setEditTranslationIndex={setEditTranslationIndex}
                 setEditTranslations={setEditTranslations}
@@ -520,9 +522,9 @@ const CreateExercise = ({ translate }) => {
               />
             </Form.Group>
 
-            <Form.Group controlId="formTitle">
+            <Form.Group className="mb-3" controlId="formTitle">
               <Form.Label>{translate('exercise.title')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               {showFallbackText && formFields.fallback &&
                 <FallbackText translate={translate} text={formFields.fallback.title} />
               }
@@ -541,24 +543,23 @@ const CreateExercise = ({ translate }) => {
 
             {!isEditingTranslation &&
               <>
-                <Form.Group controlId="formShowSetsReps">
+                <Form.Group className="mb-3" controlId="formShowSetsReps">
                   <Form.Check
                     name="show_sets_reps"
                     onChange={handleCheck}
                     value={true}
                     checked={formFields.show_sets_reps}
                     label={translate('exercise.show_sets_reps')}
-                    custom
                     disabled={disabledEditing()}
                   />
                 </Form.Group>
 
                 {formFields.show_sets_reps && (
                   <Card bg="light" body className="mb-3">
-                    <Form.Row>
-                      <Form.Group as={Col} controlId="formSets">
+                    <Row className="gx-2">
+                      <Form.Group className="mb-3" as={Col} controlId="formSets">
                         <Form.Label>{translate('exercise.sets')}</Form.Label>
-                        <span className="text-dark ml-1">*</span>
+                        <span className="text-dark ms-1">*</span>
                         <Form.Control
                           type="number"
                           name="sets"
@@ -572,9 +573,9 @@ const CreateExercise = ({ translate }) => {
                         </Form.Control.Feedback>
                       </Form.Group>
 
-                      <Form.Group as={Col} controlId="formReps">
+                      <Form.Group className="mb-3" as={Col} controlId="formReps">
                         <Form.Label>{translate('exercise.reps')}</Form.Label>
-                        <span className="text-dark ml-1">*</span>
+                        <span className="text-dark ms-1">*</span>
                         <Form.Control
                           type="number"
                           name="reps"
@@ -588,41 +589,37 @@ const CreateExercise = ({ translate }) => {
                           {translate('exercise.reps.required')}
                         </Form.Control.Feedback>
                       </Form.Group>
-                    </Form.Row>
+                    </Row>
                   </Card>
                 )}
 
                 <h5 className="text-primary">{translate('common.categories')}</h5>
-                <Form.Group>
+                <Form.Group className="mb-3">
                   <Accordion defaultActiveKey="0">
                     {categoryTreeData.map((category, index) => (
-                      <Card key={index}>
-                        <Card.Header>
-                          <Accordion.Toggle as={Button} variant="link" eventKey={index + 1} className="d-flex justify-content-between align-items-center">
-                            <span>{category.label}</span>
-                            <span>{selectedCategories[category.value] ? selectedCategories[category.value].length : 0} {translate('common.selected')} <ContextAwareToggle eventKey={index + 1} /></span>
-                          </Accordion.Toggle>
-                        </Card.Header>
-                        <Accordion.Collapse eventKey={index + 1}>
-                          <Card.Body>
-                            <CheckboxTree
-                              nodes={category.children || []}
-                              checked={selectedCategories[category.value] ? selectedCategories[category.value] : []}
-                              expanded={expanded}
-                              onCheck={(checked) => handleSetSelectedCategories(category.value, checked)}
-                              onExpand={expanded => setExpanded(expanded)}
-                              icons={{
-                                check: <FaRegCheckSquare size={40} color="black" />,
-                                uncheck: <BsSquare size={40} color="black" />,
-                                halfCheck: <BsDashSquare size={40} color="black" />,
-                                expandClose: <BsCaretRightFill size={40} color="black" />,
-                                expandOpen: <BsCaretDownFill size={40} color="black" />
-                              }}
-                              showNodeIcon={false}
-                            />
-                          </Card.Body>
-                        </Accordion.Collapse>
-                      </Card>
+                      <Accordion.Item key={index} eventKey={String(index + 1)}>
+                        <Accordion.Header>
+                          <span className="me-auto">{category.label}</span>
+                          <span>{selectedCategories[category.value] ? selectedCategories[category.value].length : 0} {translate('common.selected')} <ContextAwareToggle eventKey={String(index + 1)} /></span>
+                        </Accordion.Header>
+                        <Accordion.Body>
+                          <CheckboxTree
+                            nodes={category.children || []}
+                            checked={selectedCategories[category.value] ? selectedCategories[category.value] : []}
+                            expanded={expanded}
+                            onCheck={(checked) => handleSetSelectedCategories(category.value, checked)}
+                            onExpand={expanded => setExpanded(expanded)}
+                            icons={{
+                              check: <FaRegCheckSquare size={40} color="black" />,
+                              uncheck: <BsSquare size={40} color="black" />,
+                              halfCheck: <BsDashSquare size={40} color="black" />,
+                              expandClose: <BsCaretRightFill size={40} color="black" />,
+                              expandOpen: <BsCaretDownFill size={40} color="black" />
+                            }}
+                            showNodeIcon={false}
+                          />
+                        </Accordion.Body>
+                      </Accordion.Item>
                     ))}
                     <span className={errorClass}>
                       {categoryError && translate('resources.category.required')}
@@ -654,9 +651,9 @@ const CreateExercise = ({ translate }) => {
                         </div>
                         }
 
-                        <Form.Group controlId={`formLabel${index}`}>
+                        <Form.Group className="mb-3" controlId={`formLabel${index}`}>
                           <Form.Label>{translate('exercise.additional_field.label')}</Form.Label>
-                          <span className="text-dark ml-1">*</span>
+                          <span className="text-dark ms-1">*</span>
                           {showFallbackText && additionalField.fallback &&
                           <FallbackText translate={translate} text={additionalField.fallback.field} />
                           }
@@ -672,9 +669,9 @@ const CreateExercise = ({ translate }) => {
                             {translate('exercise.additional_field.label.required')}
                           </Form.Control.Feedback>
                         </Form.Group>
-                        <Form.Group controlId={`formValue${index}`}>
+                        <Form.Group className="mb-3" controlId={`formValue${index}`}>
                           <Form.Label>{translate('exercise.additional_field.value')}</Form.Label>
-                          <span className="text-dark ml-1">*</span>
+                          <span className="text-dark ms-1">*</span>
                           {showFallbackText && additionalField.fallback &&
                           <FallbackText translate={translate} text={additionalField.fallback.value} />
                           }
@@ -699,7 +696,7 @@ const CreateExercise = ({ translate }) => {
               </>
             )}
             {!isEditingTranslation &&
-              <Form.Group>
+              <Form.Group className="mb-3">
                 <Button variant="link" onClick={handleAddFields} className="p-0" disabled={disabledEditing()}>
                   <BsPlusCircle size={20} /> {translate('common.add_more_fields')}
                 </Button>
@@ -725,7 +722,7 @@ const CreateExercise = ({ translate }) => {
               {enableDelete() &&
                 <Button
                   onClick={() => setShowDeleteDialog(true)}
-                  className="ml-2"
+                  className="ms-2"
                   variant="outline-danger"
                   disabled={isLoading}
                 >
@@ -736,7 +733,7 @@ const CreateExercise = ({ translate }) => {
               {enableReject() &&
                 <Button
                   onClick={handleReject}
-                  className="ml-2"
+                  className="ms-2"
                   variant="outline-primary"
                   disabled={isLoading || disabledEditing()}
                 >
@@ -747,7 +744,7 @@ const CreateExercise = ({ translate }) => {
           )}
 
           <Button
-            className="ml-2"
+            className="ms-2"
             variant="outline-dark"
             as={Link}
             to={ROUTES.ADMIN_RESOURCES}

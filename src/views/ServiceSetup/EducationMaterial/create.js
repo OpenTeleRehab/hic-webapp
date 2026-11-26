@@ -7,11 +7,10 @@ import {
   Form,
   Row,
   Accordion,
-  Card,
   Alert
 } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useHistory, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import * as ROUTES from '../../../variables/routes';
 import {
   createEducationMaterial,
@@ -41,18 +40,21 @@ import { ContextAwareToggle } from 'components/Accordion/ContextAwareToggle';
 import { STATUS } from '../../../variables/resourceStatus';
 import Dialog from '../../../components/Dialog';
 import FallbackText from '../../../components/Form/FallbackText';
+import FileInput from '../../../components/Form/FileInput';
 import SelectLanguage from '../_Partials/SelectLanguage';
 import useInterval from 'hook/useInterval';
 import { EducationMaterial } from 'services/educationMaterial';
 
 const CreateEducationMaterial = ({ translate }) => {
   const dispatch = useDispatch();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { id } = useParams();
   const { maxFileSize } = settings.educationMaterial;
   const { educationMaterial, editTranslation } = useSelector(state => state.educationMaterial);
   const { categoryTreeData } = useSelector((state) => state.category);
   const { profile } = useSelector((state) => state.auth);
+  const filters = useSelector(state => state.educationMaterial.filters);
+  const initialLanguageId = id ? (filters.lang || (profile && profile.language_id)) : null;
   const [language, setLanguage] = useState({});
   const [formFields, setFormFields] = useState({
     id: '',
@@ -91,7 +93,7 @@ const CreateEducationMaterial = ({ translate }) => {
   }, [categoryTreeData]);
 
   useEffect(() => {
-    if (id && language) {
+    if (id && language.id) {
       dispatch(getEducationMaterial(id, language.id));
     }
   }, [id, language, dispatch]);
@@ -183,6 +185,14 @@ const CreateEducationMaterial = ({ translate }) => {
     setFormFields({ ...formFields, [name]: value });
   };
 
+  const renderUploadFileName = () => {
+    const file = formFields.file;
+    if (file) {
+      return `${file.name} (${formatFileSize(file.size)})`;
+    }
+    return translate('education_material.upload_file.placeholder');
+  };
+
   const handleFileChange = (e) => {
     const { name, files } = e.target;
     setFormFields({ ...formFields, [name]: files[0] });
@@ -239,7 +249,7 @@ const CreateEducationMaterial = ({ translate }) => {
           dispatch(approveEducationMaterial(id, { ...formFields, categories: serializedSelectedCats, lang: language.id }))
             .then(result => {
               if (result) {
-                history.push(ROUTES.SERVICE_SETUP_EDUCATION);
+                navigate(ROUTES.SERVICE_SETUP_EDUCATION);
               }
               setIsLoading(false);
             });
@@ -254,7 +264,7 @@ const CreateEducationMaterial = ({ translate }) => {
         dispatch(createEducationMaterial({ ...formFields, ...contributor, categories: serializedSelectedCats, lang: language.id }))
           .then(result => {
             if (result) {
-              history.push(ROUTES.SERVICE_SETUP_EDUCATION);
+              navigate(ROUTES.SERVICE_SETUP_EDUCATION);
             }
             setIsLoading(false);
           });
@@ -287,21 +297,9 @@ const CreateEducationMaterial = ({ translate }) => {
   const handleDeleteDialogConfirm = () => {
     dispatch(deleteEducationMaterial(educationMaterial.id)).then(result => {
       if (result) {
-        history.push(ROUTES.ADMIN_RESOURCES_EDUCATION_MATERIAL);
+        navigate(ROUTES.ADMIN_RESOURCES_EDUCATION_MATERIAL);
       }
     });
-  };
-
-  const renderUploadFileName = () => {
-    const file = formFields.file;
-    if (file) {
-      if (isEditingTranslation && !_.isEmpty(editTranslations)) {
-        return `${file.fileName} (${formatFileSize(file.size)})`;
-      } else {
-        return `${file.name} (${formatFileSize(file.size)})`;
-      }
-    }
-    return translate('education_material.upload_file.placeholder');
   };
 
   const handleSetSelectedCategories = (parent, checked) => {
@@ -353,13 +351,14 @@ const CreateEducationMaterial = ({ translate }) => {
       )}
 
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
-        <Row className="no-gutters bg-white">
+        <Row className="g-0 bg-white">
           <Col sm={12} xl={11} className="p-4">
-            <Form.Group controlId="formLanguage">
+            <Form.Group className="mb-3" controlId="formLanguage">
               <Form.Label>{translate('common.language')}</Form.Label>
               <SelectLanguage
                 translate={translate}
                 resource={educationMaterial}
+                language={initialLanguageId ? initialLanguageId.toString() : null}
                 setLanguage={setLanguage}
                 setEditTranslationIndex={setEditTranslationIndex}
                 setEditTranslations={setEditTranslations}
@@ -367,9 +366,9 @@ const CreateEducationMaterial = ({ translate }) => {
               />
             </Form.Group>
 
-            <Form.Group controlId="formTitle">
+            <Form.Group className="mb-3" controlId="formTitle">
               <Form.Label>{translate('education_material.title')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
+              <span className="text-dark ms-1">*</span>
               {showFallbackText && educationMaterial.fallback &&
                 <FallbackText translate={translate} text={educationMaterial.fallback.title} />
               }
@@ -387,69 +386,62 @@ const CreateEducationMaterial = ({ translate }) => {
               </Form.Control.Feedback>
             </Form.Group>
 
-            <Form.Group controlId="formFile">
+            <Form.Group className="mb-3" controlId="formFile">
               <Form.Label>{translate('education_material.upload_file')}</Form.Label>
-              <span className="text-dark ml-1">*</span>
-              <Form.File custom>
-                <Form.File.Input
-                  name='file'
-                  onChange={handleFileChange}
-                  isInvalid={fileError || fileMaxSizeError}
-                  accept="audio/*, video/*, image/*, .pdf"
-                  disabled={isEditingTranslation && !_.isEmpty(editTranslations) && disabledEditing()}
-                />
-                <Form.File.Label>{renderUploadFileName()}</Form.File.Label>
+              <span className="text-dark ms-1">*</span>
+              <FileInput
+                label={renderUploadFileName()}
+                name='file'
+                onChange={handleFileChange}
+                isInvalid={fileError || fileMaxSizeError}
+                accept="audio/*, video/*, image/*, .pdf"
+                disabled={isEditingTranslation && !_.isEmpty(editTranslations) && disabledEditing()}
+              >
                 <Form.Control.Feedback type="invalid">
                   {fileError && translate('education_material.upload_file.required')}
                   {fileMaxSizeError && translate('education_material.upload_file.max_size', { size: maxFileSize })}
                 </Form.Control.Feedback>
+              </FileInput>
 
-                {materialFile && (
-                  <Form.Text className="text-muted">
-                    {translate(materialFile.fileGroupType)}:
-                    <a href={`${process.env.REACT_APP_API_BASE_URL}/file/${materialFile.id}`} target="_blank" rel="noreferrer" className="pl-2">
-                      {materialFile.fileName}
-                    </a>
-                  </Form.Text>
-                )}
-              </Form.File>
+              {materialFile && (
+                <Form.Text className="text-muted">
+                  {translate(materialFile.fileGroupType)}:
+                  <a href={`${process.env.REACT_APP_API_BASE_URL}/file/${materialFile.id}`} target="_blank" rel="noreferrer" className="ps-2">
+                    {materialFile.fileName}
+                  </a>
+                  {materialFile.size > 0 && ` (${formatFileSize(materialFile.size)})`}
+                </Form.Text>
+              )}
             </Form.Group>
 
             {!isEditingTranslation &&
-              <Accordion className="material-category-wrapper" defaultActiveKey={1}>
+              <Accordion className="material-category-wrapper" defaultActiveKey="1">
                 {
                   categoryTreeData.map((category, index) => (
-                    <Card key={index}>
-                      <Accordion.Toggle as={Card.Header} eventKey={index + 1} className="d-flex align-items-center">
-                        {category.label}
-                        <div className="ml-auto">
-                          <span className="mr-3">
-                            {selectedCategories[category.value] ? selectedCategories[category.value].length : 0} {translate('category.selected')}
-                          </span>
-                          <ContextAwareToggle eventKey={index + 1} />
-                        </div>
-                      </Accordion.Toggle>
-                      <Accordion.Collapse eventKey={index + 1}>
-                        <Card.Body>
-                          <CheckboxTree
-                            nodes={category.children || []}
-                            checked={selectedCategories[category.value] ? selectedCategories[category.value] : []}
-                            expanded={expanded}
-                            onCheck={(checked) => handleSetSelectedCategories(category.value, checked)}
-                            onExpand={expanded => setExpanded(expanded)}
-                            icons={{
-                              check: <FaRegCheckSquare size={40} color="black" />,
-                              uncheck: <BsSquare size={40} color="black" />,
-                              halfCheck: <BsDashSquare size={40} color="black" />,
-                              expandClose: <BsCaretRightFill size={40} color="black" />,
-                              expandOpen: <BsCaretDownFill size={40} color="black" />
-                            }}
-                            showNodeIcon={false}
-                            disabled={disabledEditing()}
-                          />
-                        </Card.Body>
-                      </Accordion.Collapse>
-                    </Card>
+                    <Accordion.Item key={index} eventKey={String(index + 1)}>
+                      <Accordion.Header>
+                        <span className="me-auto">{category.label}</span>
+                        <span>{selectedCategories[category.value] ? selectedCategories[category.value].length : 0} {translate('category.selected')} <ContextAwareToggle eventKey={String(index + 1)} /></span>
+                      </Accordion.Header>
+                      <Accordion.Body>
+                        <CheckboxTree
+                          nodes={category.children || []}
+                          checked={selectedCategories[category.value] ? selectedCategories[category.value] : []}
+                          expanded={expanded}
+                          onCheck={(checked) => handleSetSelectedCategories(category.value, checked)}
+                          onExpand={expanded => setExpanded(expanded)}
+                          icons={{
+                            check: <FaRegCheckSquare size={40} color="black" />,
+                            uncheck: <BsSquare size={40} color="black" />,
+                            halfCheck: <BsDashSquare size={40} color="black" />,
+                            expandClose: <BsCaretRightFill size={40} color="black" />,
+                            expandOpen: <BsCaretDownFill size={40} color="black" />
+                          }}
+                          showNodeIcon={false}
+                          disabled={disabledEditing()}
+                        />
+                      </Accordion.Body>
+                    </Accordion.Item>
                   ))
                 }
                 <span className={errorClass}>
@@ -476,7 +468,7 @@ const CreateEducationMaterial = ({ translate }) => {
               {enableDelete() &&
                 <Button
                   onClick={() => setShowDeleteDialog(true)}
-                  className="ml-2"
+                  className="ms-2"
                   variant="outline-danger"
                   disabled={isLoading || disabledEditing()}
                 >
@@ -487,7 +479,7 @@ const CreateEducationMaterial = ({ translate }) => {
               {enableReject() &&
                 <Button
                   onClick={handleReject}
-                  className="ml-2"
+                  className="ms-2"
                   variant="outline-primary"
                   disabled={isLoading || disabledEditing()}
                 >
@@ -498,7 +490,7 @@ const CreateEducationMaterial = ({ translate }) => {
           )}
 
           <Button
-            className="ml-2"
+            className="ms-2"
             variant="outline-dark"
             as={Link}
             to={ROUTES.SERVICE_SETUP_EDUCATION}

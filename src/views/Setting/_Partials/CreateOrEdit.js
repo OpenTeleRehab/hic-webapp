@@ -104,9 +104,9 @@ const CreateOrEdit = ({
           label={translate('common.user.type')}
           placeholder={translate('mfa.user_type.placeholder')}
           isClearable
-          aria-label="user group"
+          aria-label={translate('common.user.type')}
         />
-        <Radio label={translate('mfa.option')} rules={{ required: 'This field is required' }} control={control} name="mfa_enforcement" options={mfaEnforcementOptions} />
+        <Radio label={translate('mfa.option')} rules={{ required: translate('common.field_required') }} control={control} name="mfa_enforcement" options={mfaEnforcementOptions} />
         {watch('mfa_enforcement') !== MFA_ENFORCEMENT.DISABLE && (
           <Row>
             <Col md={6}>
@@ -114,7 +114,7 @@ const CreateOrEdit = ({
                 control={control}
                 type="number"
                 name="mfa_expiration_duration"
-                rules={{ required: 'This field is required' }}
+                rules={{ required: translate('common.field_required') }}
                 label={translate('mfa.expiration.duration')}
                 placeholder={translate('mfa.expiration.duration.placeholder')}
                 endIcon={translate('common.seconds')}
@@ -127,7 +127,7 @@ const CreateOrEdit = ({
                   control={control}
                   type="number"
                   name="skip_mfa_setup_duration"
-                  rules={{ required: 'This field is required' }}
+                  rules={{ required: translate('common.field_required') }}
                   label={translate('mfa.skip.setup.duration')}
                   placeholder={translate('mfa.skip.setup.duration.placeholder')}
                   endIcon={translate('common.seconds')}

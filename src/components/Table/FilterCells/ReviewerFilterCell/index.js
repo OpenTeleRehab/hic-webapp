@@ -46,7 +46,7 @@ const ReviewerFilterCell = ({ filter, onFilter }) => {
         onChange={(e) => handleFilter(e.id)}
         menuPortalTarget={document.body}
         styles={customSelectStyles}
-        aria-label="Reviewer"
+        aria-label={translate('common.reviewed_by')}
       />
     </th>
   );

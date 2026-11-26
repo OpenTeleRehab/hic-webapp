@@ -45,7 +45,7 @@ const ContributorFilterCell = ({ filter, onFilter }) => {
         onChange={(e) => handleFilter(e.id)}
         menuPortalTarget={document.body}
         styles={customSelectStyles}
-        aria-label="Contributor"
+        aria-label={translate('common.uploaded_by')}
       />
     </th>
   );

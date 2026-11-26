@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 
 const SearchInput = ({ name, value, placeholder, onChange, onClear }) => {
   return (
-    <Form.Group className="search-box-with-icon">
+    <Form.Group className="mt-2 mb-3 search-box-with-icon">
       <BsSearch className="search-icon" />
       <Button
         variant="light"
@@ -30,10 +30,6 @@ SearchInput.propTypes = {
   placeholder: PropTypes.string,
   onChange: PropTypes.func,
   onClear: PropTypes.func
-};
-
-SearchInput.defaultProps = {
-
 };
 
 export default SearchInput;

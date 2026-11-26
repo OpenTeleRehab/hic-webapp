@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Accordion, Button, Card, Col, Form, Modal, Row } from 'react-bootstrap';
+import { Accordion, Button, Col, Form, Modal, Row } from 'react-bootstrap';
 import PropTypes from 'prop-types';
 import { ContextAwareToggle } from 'components/Accordion/ContextAwareToggle';
 import { useDispatch, useSelector } from 'react-redux';
@@ -23,7 +23,7 @@ import {
 import { toHash } from '../../../../utils/hash';
 import moment from 'moment';
 import * as ROUTES from '../../../../variables/routes';
-import { useHistory, useLocation, useParams } from 'react-router-dom';
+import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { replaceRoute } from 'utils/route';
 import { LIBRARY_TYPES } from '../../../../variables/library';
 import validateEmail from 'utils/validateEmail';
@@ -31,7 +31,7 @@ import validateEmail from 'utils/validateEmail';
 const ReviewSubmissionModal = ({ translate, editItem, showReviewModal, showConfirmSubmissionModal, showConfirmTranslationSubmissionModal, resourceType }) => {
   const dispatch = useDispatch();
   const { hash, pathname } = useLocation();
-  const history = useHistory();
+  const navigate = useNavigate();
   const { id } = useParams();
   const handleClose = () => showReviewModal(false);
   const [formFields, setFormFields] = useState({
@@ -185,7 +185,7 @@ const ReviewSubmissionModal = ({ translate, editItem, showReviewModal, showConfi
       }
 
       if (submitExercises.length || submitEducationMaterials.length || submitQuestionnaires.length) {
-        if (id) {
+        if (id || !!profile) {
           dispatch(clearContribute());
           dispatch(showSpinner(false));
           showReviewModal(false);
@@ -213,9 +213,9 @@ const ReviewSubmissionModal = ({ translate, editItem, showReviewModal, showConfi
   };
 
   const handleEditResource = (item, type) => {
-    editItem(item);
+    editItem({ ...item, type });
     showReviewModal(false);
-    history.push(replaceRoute(ROUTES.CONTRIBUTE, activeLanguage) + '#' + type);
+    navigate(replaceRoute(ROUTES.CONTRIBUTE, activeLanguage) + '#' + type);
   };
 
   return (
@@ -229,123 +229,114 @@ const ReviewSubmissionModal = ({ translate, editItem, showReviewModal, showConfi
           <>
             <h6 className="text-primary mt-2 mb-3">{translate('exercise.review.modal.title')}</h6>
             <Accordion className="mb-1">
-              <Card>
-                <Card.Header>
-                  <Accordion.Toggle as={Button} variant="link" eventKey="0" className="d-flex justify-content-between align-items-center" disabled={ exercises.length === 0 }>
-                    <span>{translate('library.exercises')}</span>
+              <Accordion.Item eventKey="0">
+                <h2 className="accordion-header">
+                  <Accordion.Button disabled={ exercises.length === 0 }>
+                    <span className="me-auto">{translate('library.exercises')}</span>
                     <span>{exercises.length} {translate('common.items')} <ContextAwareToggle eventKey="0" /></span>
-                  </Accordion.Toggle>
-                </Card.Header>
-                <Accordion.Collapse eventKey="0">
-                  <Card.Body>
-                    {exercises.map((exercise, index) => (
-                      <Form.Group key={index} as={Row}>
-                        <Col>
-                          <Form.Check
-                            key={index}
-                            type={'checkbox'}
-                            id={`exercise-${index}`}
-                            label={exercise.title}
-                            custom
-                            onChange={(e) => handleSelectExercises(e, index)}
-                            checked={selectedExercises.includes(index)}
-                          />
-                        </Col>
-                        <Col className="text-right">
-                          <Button
-                            variant="link"
-                            className="text-decoration-none p-0"
-                            onClick={() => handleEditResource(exercise, 'exercise')}
-                          >
-                            {translate('common.edit')}
-                          </Button>
-                        </Col>
-                      </Form.Group>
-                    ))}
-                  </Card.Body>
-                </Accordion.Collapse>
-              </Card>
-              <Card>
-                <Card.Header>
-                  <Accordion.Toggle as={Button} variant="link" eventKey="1" className="d-flex justify-content-between align-items-center" disabled={ educationMaterials.length === 0 }>
-                    <span>{translate('library.education_materials')}</span>
+                  </Accordion.Button>
+                </h2>
+                <Accordion.Body>
+                  {exercises.map((exercise, index) => (
+                    <Form.Group className="mb-3" key={index} as={Row}>
+                      <Col>
+                        <Form.Check
+                          key={index}
+                          type={'checkbox'}
+                          id={`exercise-${index}`}
+                          label={exercise.title}
+                          onChange={(e) => handleSelectExercises(e, index)}
+                          checked={selectedExercises.includes(index)}
+                        />
+                      </Col>
+                      <Col className="text-end">
+                        <Button
+                          variant="link"
+                          className="text-decoration-none p-0"
+                          onClick={() => handleEditResource(exercise, 'exercise')}
+                        >
+                          {translate('common.edit')}
+                        </Button>
+                      </Col>
+                    </Form.Group>
+                  ))}
+                </Accordion.Body>
+              </Accordion.Item>
+              <Accordion.Item eventKey="1">
+                <h2 className="accordion-header">
+                  <Accordion.Button disabled={ educationMaterials.length === 0 }>
+                    <span className="me-auto">{translate('library.education_materials')}</span>
                     <span>{educationMaterials.length} {translate('common.items')} <ContextAwareToggle eventKey="1" /></span>
-                  </Accordion.Toggle>
-                </Card.Header>
-                <Accordion.Collapse eventKey="1">
-                  <Card.Body>
-                    {educationMaterials.map((educationMaterial, index) => (
-                      <Form.Group key={index} as={Row}>
-                        <Col>
-                          <Form.Check
-                            key={index}
-                            type={'checkbox'}
-                            id={`education-${index}`}
-                            label={educationMaterial.title}
-                            custom
-                            onChange={(e) => handleSelectEducationMaterials(e, index)}
-                            checked={selectedEducationMaterials.includes(index)}
-                          />
-                        </Col>
-                        <Col className="text-right">
-                          <Button
-                            variant="link"
-                            className="text-decoration-none p-0"
-                            onClick={() => handleEditResource(educationMaterial, 'education')}
-                          >
-                            {translate('common.edit')}
-                          </Button>
-                        </Col>
-                      </Form.Group>
-                    ))}
-                  </Card.Body>
-                </Accordion.Collapse>
-              </Card>
-              <Card>
-                <Card.Header>
-                  <Accordion.Toggle as={Button} variant="link" eventKey="2" className="d-flex justify-content-between align-items-center" disabled={ questionnaires.length === 0 }>
-                    <span>{translate('library.questionnaires')}</span>
+                  </Accordion.Button>
+                </h2>
+                <Accordion.Body>
+                  {educationMaterials.map((educationMaterial, index) => (
+                    <Form.Group className="mb-3" key={index} as={Row}>
+                      <Col>
+                        <Form.Check
+                          key={index}
+                          type={'checkbox'}
+                          id={`education-${index}`}
+                          label={educationMaterial.title}
+                          onChange={(e) => handleSelectEducationMaterials(e, index)}
+                          checked={selectedEducationMaterials.includes(index)}
+                        />
+                      </Col>
+                      <Col className="text-end">
+                        <Button
+                          variant="link"
+                          className="text-decoration-none p-0"
+                          onClick={() => handleEditResource(educationMaterial, 'education')}
+                        >
+                          {translate('common.edit')}
+                        </Button>
+                      </Col>
+                    </Form.Group>
+                  ))}
+                </Accordion.Body>
+              </Accordion.Item>
+              <Accordion.Item eventKey="2">
+                <h2 className="accordion-header">
+                  <Accordion.Button disabled={ questionnaires.length === 0 }>
+                    <span className="me-auto">{translate('library.questionnaires')}</span>
                     <span>{questionnaires.length} {translate('common.items')} <ContextAwareToggle eventKey="2" /></span>
-                  </Accordion.Toggle>
-                </Card.Header>
-                <Accordion.Collapse eventKey="2">
-                  <Card.Body>
-                    {questionnaires.map((questionnaire, index) => (
-                      <Form.Group key={index} as={Row}>
-                        <Col>
-                          <Form.Check
-                            key={index}
-                            type={'checkbox'}
-                            id={`questionnaire-${index}`}
-                            label={questionnaire.title}
-                            custom
-                            onChange={(e) => handleSelectQuestionnaires(e, index)}
-                            checked={selectedQuestionnaires.includes(index)}
-                          />
-                        </Col>
-                        <Col className="text-right">
-                          <Button
-                            variant="link"
-                            className="text-decoration-none p-0"
-                            onClick={() => handleEditResource(questionnaire, 'questionnaire')}
-                          >
-                            {translate('common.edit')}
-                          </Button>
-                        </Col>
-                      </Form.Group>
-                    ))}
-                  </Card.Body>
-                </Accordion.Collapse>
-              </Card>
+                  </Accordion.Button>
+                </h2>
+                <Accordion.Body>
+                  {questionnaires.map((questionnaire, index) => (
+                    <Form.Group className="mb-3" key={index} as={Row}>
+                      <Col>
+                        <Form.Check
+                          key={index}
+                          type={'checkbox'}
+                          id={`questionnaire-${index}`}
+                          label={questionnaire.title}
+                          onChange={(e) => handleSelectQuestionnaires(e, index)}
+                          checked={selectedQuestionnaires.includes(index)}
+                        />
+                      </Col>
+                      <Col className="text-end">
+                        <Button
+                          variant="link"
+                          className="text-decoration-none p-0"
+                          onClick={() => handleEditResource(questionnaire, 'questionnaire')}
+                        >
+                          {translate('common.edit')}
+                        </Button>
+                      </Col>
+                    </Form.Group>
+                  ))}
+                </Accordion.Body>
+              </Accordion.Item>
             </Accordion>
             <p className="mt-3"><strong>{translate('contribute.submission.total_selected_resource', { number: totalSelectedResourceItem() })}</strong></p>
           </>
         }
         <h6 className="text-primary mt-2 mb-3">{translate('contribute.submission.enter_your_detail')}</h6>
-        <Form.Group controlId="formName" as={Row}>
+        <Form.Group className="mb-3" controlId="formName" as={Row}>
           <Col>
             <Form.Label>{translate('common.first_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="first_name"
               type="text"
@@ -361,7 +352,7 @@ const ReviewSubmissionModal = ({ translate, editItem, showReviewModal, showConfi
           </Col>
           <Col>
             <Form.Label>{translate('common.last_name')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="last_name"
               type="text"
@@ -376,10 +367,10 @@ const ReviewSubmissionModal = ({ translate, editItem, showReviewModal, showConfi
             </Form.Control.Feedback>
           </Col>
         </Form.Group>
-        <Form.Group controlId="formEmail" as={Row}>
+        <Form.Group className="mb-3" controlId="formEmail" as={Row}>
           <Col xs={6} md={6}>
             <Form.Label>{translate('common.email')}</Form.Label>
-            <span className="text-dark ml-1">*</span>
+            <span className="text-dark ms-1">*</span>
             <Form.Control
               name="email"
               type="email"
@@ -394,22 +385,20 @@ const ReviewSubmissionModal = ({ translate, editItem, showReviewModal, showConfi
             </Form.Control.Feedback>
           </Col>
         </Form.Group>
-        <Form.Group controlId="formTermsCondition">
+        <Form.Group className="mb-3" controlId="formTermsCondition">
           <Form.Check
             type="checkbox"
             value={agreeTermsAndCondition}
             checked={agreeTermsAndCondition}
             label={translate('contribute.agree_term_condition')}
-            custom
             onChange={handleTermsConditionCheck}
           />
         </Form.Group>
-        <Form.Group controlId="formIncludeInContributorsList">
+        <Form.Group className="mb-3" controlId="formIncludeInContributorsList">
           <Form.Check
             name="included_in_acknowledgment"
             value={formFields.included_in_acknowledgment}
             label={translate('contribute.agree_include_in_contributors_list')}
-            custom
             onChange={handleIncludeCheck}
           />
         </Form.Group>

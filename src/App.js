@@ -1,7 +1,6 @@
 import React from 'react';
 import { Provider } from 'react-redux';
-import { Router } from 'react-router-dom';
-import { createBrowserHistory } from 'history';
+import { BrowserRouter } from 'react-router-dom';
 import { LocalizeProvider } from 'react-localize-redux';
 import { ReactKeycloakProvider } from '@react-keycloak/web';
 
@@ -26,9 +25,9 @@ const App = () => {
       <Provider store={store}>
         <ConfigurationProvider>
           <LocalizeProvider store={store}>
-            <Router history={createBrowserHistory()}>
+            <BrowserRouter>
               <RouteSwitch />
-            </Router>
+            </BrowserRouter>
           </LocalizeProvider>
         </ConfigurationProvider>
       </Provider>
