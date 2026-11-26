@@ -243,22 +243,10 @@ const EducationMaterial = ({ translate }) => {
                 id: educationMaterial.id,
                 title: educationMaterial.title,
                 status: renderStatusBadge(educationMaterial),
-                uploaded_by: <span className="resource-text-wrap"
-                  dangerouslySetInnerHTML={{
-                    __html: educationMaterial.uploaded_by
-                  }}
-                />,
-                uploaded_by_email: <span className="resource-text-wrap"
-                  dangerouslySetInnerHTML={{
-                    __html: educationMaterial.uploaded_by_email
-                  }}
-                />,
+                uploaded_by: <span className="resource-text-wrap">{educationMaterial.uploaded_by}</span>,
+                uploaded_by_email: <span className="resource-text-wrap">{educationMaterial.uploaded_by_email}</span>,
                 uploaded_date: educationMaterial.uploaded_date,
-                reviewed_by: <span className="resource-text-wrap"
-                  dangerouslySetInnerHTML={{
-                    __html: educationMaterial.reviewed_by
-                  }}
-                />,
+                reviewed_by: <span className="resource-text-wrap">{educationMaterial.reviewed_by}</span>,
                 action
               };
             })}

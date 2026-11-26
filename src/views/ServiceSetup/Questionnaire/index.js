@@ -242,22 +242,10 @@ const Questionnaire = ({ translate }) => {
                 id: questionnaire.id,
                 title: questionnaire.title,
                 status: renderStatusBadge(questionnaire),
-                uploaded_by: <span className="resource-text-wrap"
-                  dangerouslySetInnerHTML={{
-                    __html: questionnaire.uploaded_by
-                  }}
-                />,
-                uploaded_by_email: <span className="resource-text-wrap"
-                  dangerouslySetInnerHTML={{
-                    __html: questionnaire.uploaded_by_email
-                  }}
-                />,
+                uploaded_by: <span className="resource-text-wrap">{questionnaire.uploaded_by}</span>,
+                uploaded_by_email: <span className="resource-text-wrap">{questionnaire.uploaded_by_email}</span>,
                 uploaded_date: questionnaire.uploaded_date,
-                reviewed_by: <span className="resource-text-wrap"
-                  dangerouslySetInnerHTML={{
-                    __html: questionnaire.reviewed_by
-                  }}
-                />,
+                reviewed_by: <span className="resource-text-wrap">{questionnaire.reviewed_by}</span>,
                 action
               };
             })}

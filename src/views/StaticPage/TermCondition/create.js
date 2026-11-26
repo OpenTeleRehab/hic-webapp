@@ -238,7 +238,9 @@ const CreateTermAndCondition = ({ show, editId, handleClose }) => {
               height: settings.tinymce.height,
               plugins: settings.tinymce.plugins,
               content_style: settings.tinymce.contentStyle,
-              toolbar: settings.tinymce.toolbar
+              toolbar: settings.tinymce.toolbar,
+              relative_urls: settings.tinymce.relativeUrls,
+              remove_script_host: settings.tinymce.removeScriptHost
             }}
             onEditorChange={handleEditorChange}
           />

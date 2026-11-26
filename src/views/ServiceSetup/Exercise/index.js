@@ -264,22 +264,10 @@ const Exercise = ({ translate }) => {
                 id: exercise.id,
                 title: exercise.title,
                 status: renderStatusBadge(exercise),
-                uploaded_by: <span className="resource-text-wrap"
-                  dangerouslySetInnerHTML={{
-                    __html: exercise.uploaded_by
-                  }}
-                />,
-                uploaded_by_email: <span className="resource-text-wrap"
-                  dangerouslySetInnerHTML={{
-                    __html: exercise.uploaded_by_email
-                  }}
-                />,
+                uploaded_by: <span className="resource-text-wrap">{exercise.uploaded_by}</span>,
+                uploaded_by_email: <span className="resource-text-wrap">{exercise.uploaded_by_email}</span>,
                 uploaded_date: exercise.uploaded_date,
-                reviewed_by: <span className="resource-text-wrap"
-                  dangerouslySetInnerHTML={{
-                    __html: exercise.reviewed_by
-                  }}
-                />,
+                reviewed_by: <span className="resource-text-wrap">{exercise.reviewed_by}</span>,
                 action
               };
             })}

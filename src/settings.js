@@ -37,7 +37,10 @@ const settings = {
       'insertdatetime media table paste code help wordcount'
     ],
     contentStyle: 'body { font-size:14px; }',
-    toolbar: 'undo redo | formatselect | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | link image | code | help'
+    toolbar: 'undo redo | formatselect | bold italic backcolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | link image | code | help',
+    // Store uploaded images as full URLs (https://host/api/library/file/1).
+    relativeUrls: false,
+    removeScriptHost: false
   },
   minAge: 0,
   maxAge: 80,
