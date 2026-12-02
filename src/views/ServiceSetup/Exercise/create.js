@@ -595,7 +595,7 @@ const CreateExercise = ({ translate }) => {
 
                 <h5 className="text-primary">{translate('common.categories')}</h5>
                 <Form.Group className="mb-3">
-                  <Accordion defaultActiveKey="0">
+                  <Accordion defaultActiveKey={id ? null : '1'}>
                     {categoryTreeData.map((category, index) => (
                       <Accordion.Item key={index} eventKey={String(index + 1)}>
                         <Accordion.Header>
