@@ -521,6 +521,12 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
                           placeholder={translate('exercise.sets.placeholder')}
                           value={formFields.sets}
                           onChange={handleChange}
+                          onKeyDown={(e) => {
+                            if (e.key === '-' || e.key === 'e') {
+                              e.preventDefault();
+                            }
+                          }}
+                          min={1}
                           isInvalid={setsError}
                         />
                         <Form.Control.Feedback type="invalid">
@@ -537,6 +543,12 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
                           placeholder={translate('exercise.reps.placeholder')}
                           value={formFields.reps}
                           onChange={handleChange}
+                          onKeyDown={(e) => {
+                            if (e.key === '-' || e.key === 'e') {
+                              e.preventDefault();
+                            }
+                          }}
+                          min={1}
                           isInvalid={repsError}
                         />
                         <Form.Control.Feedback type="invalid">
