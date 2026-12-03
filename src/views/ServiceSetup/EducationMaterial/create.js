@@ -415,7 +415,7 @@ const CreateEducationMaterial = ({ translate }) => {
             </Form.Group>
 
             {!isEditingTranslation &&
-              <Accordion className="material-category-wrapper" defaultActiveKey="1">
+              <Accordion className="material-category-wrapper" defaultActiveKey={id ? null : '1'}>
                 {
                   categoryTreeData.map((category, index) => (
                     <Accordion.Item key={index} eventKey={String(index + 1)}>
