@@ -41,8 +41,8 @@ const User = ({ translate }) => {
   });
 
   const columns = [
-    { name: 'first_name', title: translate('common.first_name') },
     { name: 'last_name', title: translate('common.last_name') },
+    { name: 'first_name', title: translate('common.first_name') },
     { name: 'email', title: translate('common.email') },
     { name: 'gender', title: translate('common.gender') },
     { name: 'type', title: translate('common.role') },
@@ -184,7 +184,7 @@ const User = ({ translate }) => {
               <div className='d-flex justify-content-start'>
                 {user.enabled
                   ? <EnabledAction onClick={() => handleSwitchStatus(user.id, 0)} disabled={parseInt(user.id) === parseInt(profile.id)}/>
-                  : <DisabledAction onClick={() => handleSwitchStatus(user.id, 1)} disabled={parseInt(user.id) === parseInt(profile.id)} />
+                  : <DisabledAction onClick={() => handleSwitchStatus(user.id, 1)} disabled={parseInt(user.id) === parseInt(profile.id) || user.last_login == null} />
                 }
                 <EditAction onClick={() => handleEdit(user.id)} />
                 <DeleteAction className="ms-1" onClick={() => handleDelete(user.id)} disabled={parseInt(user.id) === parseInt(profile.id) || user.enabled} />
