@@ -335,22 +335,6 @@ const ReviewSubmissionModal = ({ translate, editItem, showReviewModal, showConfi
         <h6 className="text-primary mt-2 mb-3">{translate('contribute.submission.enter_your_detail')}</h6>
         <Form.Group className="mb-3" controlId="formName" as={Row}>
           <Col>
-            <Form.Label>{translate('common.first_name')}</Form.Label>
-            <span className="text-dark ms-1">*</span>
-            <Form.Control
-              name="first_name"
-              type="text"
-              placeholder={translate('placeholder.first_name')}
-              value={formFields.first_name}
-              isInvalid={firstNameError}
-              onChange={handleChange}
-              disabled={isAdmin}
-            />
-            <Form.Control.Feedback type="invalid">
-              {translate('error.first_name')}
-            </Form.Control.Feedback>
-          </Col>
-          <Col>
             <Form.Label>{translate('common.last_name')}</Form.Label>
             <span className="text-dark ms-1">*</span>
             <Form.Control
@@ -364,6 +348,22 @@ const ReviewSubmissionModal = ({ translate, editItem, showReviewModal, showConfi
             />
             <Form.Control.Feedback type="invalid">
               {translate('error.last_name')}
+            </Form.Control.Feedback>
+          </Col>
+          <Col>
+            <Form.Label>{translate('common.first_name')}</Form.Label>
+            <span className="text-dark ms-1">*</span>
+            <Form.Control
+              name="first_name"
+              type="text"
+              placeholder={translate('placeholder.first_name')}
+              value={formFields.first_name}
+              isInvalid={firstNameError}
+              onChange={handleChange}
+              disabled={isAdmin}
+            />
+            <Form.Control.Feedback type="invalid">
+              {translate('error.first_name')}
             </Form.Control.Feedback>
           </Col>
         </Form.Group>
