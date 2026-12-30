@@ -5,6 +5,17 @@
   @return if($yiq >= 150, $gray-900, $white);
 }
 
+// Newer dart-sass prints mixed colors as `rgb(50%, ...)`; encode `%` first so the
+// SVG data URIs built by escape-svg() stay valid.
+$escaped-characters: (
+  ("%", "%25"),
+  ("<", "%3c"),
+  (">", "%3e"),
+  ("#", "%23"),
+  ("(", "%28"),
+  (")", "%29"),
+);
+
 // Font
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap');
 $font-family-base: Nunito, Arial, sans-serif;
