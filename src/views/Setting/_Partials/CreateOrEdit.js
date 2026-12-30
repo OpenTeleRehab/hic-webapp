@@ -11,6 +11,7 @@ import Input from 'components/Form/Input';
 import { USER_GROUPS } from 'variables/user';
 import { updateMfaSetting, getMfaSettings } from 'store/mfaSetting/actions';
 import PropTypes from 'prop-types';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
 const CreateOrEdit = ({
   show,
@@ -21,11 +22,12 @@ const CreateOrEdit = ({
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
 
-  const { control, handleSubmit, reset, watch } = useForm({
+  const { control, handleSubmit, reset, watch, formState: { isDirty } } = useForm({
     defaultValues: {
       user_type: 'moderator'
     }
   });
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
 
   useEffect(() => {
     if (existingRecord) {
@@ -81,7 +83,9 @@ const CreateOrEdit = ({
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -89,8 +93,9 @@ const CreateOrEdit = ({
     <Dialog
       show={show}
       title={translate(existingRecord && existingRecord.id ? 'mfa.edit' : 'mfa.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
+      disabledConfirmButton={!isDirty}
       confirmLabel={existingRecord && existingRecord.id ? translate('common.save') : translate('common.create')}
       size="xl"
     >

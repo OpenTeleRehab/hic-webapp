@@ -14,6 +14,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { BsPlus } from 'react-icons/bs';
 import CreateTermAndCondition
   from 'views/StaticPage/TermCondition/create';
+import { useGuardedLink } from 'hook/useUnsavedChanges';
 
 const VIEW_HOMEPAGE = 'homepage';
 const VIEW_ABOUTUS = 'about-us';
@@ -27,6 +28,7 @@ const StaticPage = ({ translate }) => {
   const [type, setType] = useState('');
   const [show, setShow] = useState(false);
   const [editId, setEditId] = useState();
+  const handleLinkClick = useGuardedLink();
 
   useEffect(() => {
     if (hash.includes('#' + VIEW_ABOUTUS)) {
@@ -77,22 +79,22 @@ const StaticPage = ({ translate }) => {
       {show && view === VIEW_TERM_CONDITION && <CreateTermAndCondition show={show} editId={editId} handleClose={handleClose} />}
       <Nav variant="tabs" activeKey={view}>
         <Nav.Item>
-          <Nav.Link as={Link} to={ROUTES.ADMIN_STATIC_PAGES} eventKey={VIEW_HOMEPAGE}>
+          <Nav.Link as={Link} to={ROUTES.ADMIN_STATIC_PAGES} eventKey={VIEW_HOMEPAGE} onClick={(e) => handleLinkClick(e, ROUTES.ADMIN_STATIC_PAGES)}>
             {translate('common.homepage')}
           </Nav.Link>
         </Nav.Item>
         <Nav.Item>
-          <Nav.Link as={Link} to={ROUTES.ADMIN_STATIC_PAGES_ABOUT_US} eventKey={VIEW_ABOUTUS}>
+          <Nav.Link as={Link} to={ROUTES.ADMIN_STATIC_PAGES_ABOUT_US} eventKey={VIEW_ABOUTUS} onClick={(e) => handleLinkClick(e, ROUTES.ADMIN_STATIC_PAGES_ABOUT_US)}>
             {translate('common.about_us')}
           </Nav.Link>
         </Nav.Item>
         <Nav.Item>
-          <Nav.Link as={Link} to={ROUTES.ADMIN_STATIC_PAGES_TERM_CONDITION} eventKey={VIEW_TERM_CONDITION}>
+          <Nav.Link as={Link} to={ROUTES.ADMIN_STATIC_PAGES_TERM_CONDITION} eventKey={VIEW_TERM_CONDITION} onClick={(e) => handleLinkClick(e, ROUTES.ADMIN_STATIC_PAGES_TERM_CONDITION)}>
             {translate('common.term_condition')}
           </Nav.Link>
         </Nav.Item>
         <Nav.Item>
-          <Nav.Link as={Link} to={ROUTES.ADMIN_STATIC_PAGES_ACKNOWLEDGMENT} eventKey={VIEW_ACKNOWLEDGMENT}>
+          <Nav.Link as={Link} to={ROUTES.ADMIN_STATIC_PAGES_ACKNOWLEDGMENT} eventKey={VIEW_ACKNOWLEDGMENT} onClick={(e) => handleLinkClick(e, ROUTES.ADMIN_STATIC_PAGES_ACKNOWLEDGMENT)}>
             {translate('common.acknowledgment')}
           </Nav.Link>
         </Nav.Item>

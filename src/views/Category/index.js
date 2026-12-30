@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
 
 import * as ROUTES from 'variables/routes';
 import CategoryList from './_Partials/CategoryList';
+import { useGuardedLink } from 'hook/useUnsavedChanges';
 
 const VIEW_EXERCISE = 'exercise';
 const VIEW_EDUCATION = 'education';
@@ -12,6 +13,7 @@ const VIEW_QUESTIONNAIRE = 'questionnaire';
 
 const Category = ({ translate }) => {
   const { hash } = useLocation();
+  const handleLinkClick = useGuardedLink();
   const [view, setView] = useState(undefined);
 
   useEffect(() => {
@@ -32,17 +34,17 @@ const Category = ({ translate }) => {
 
       <Nav variant="tabs" activeKey={view}>
         <Nav.Item>
-          <Nav.Link as={Link} to={ROUTES.ADMIN_CATEGORIES} eventKey={VIEW_EXERCISE}>
+          <Nav.Link as={Link} to={ROUTES.ADMIN_CATEGORIES} eventKey={VIEW_EXERCISE} onClick={(e) => handleLinkClick(e, ROUTES.ADMIN_CATEGORIES)}>
             {translate('category.exercises')}
           </Nav.Link>
         </Nav.Item>
         <Nav.Item>
-          <Nav.Link as={Link} to={ROUTES.ADMIN_CATEGORY_EDUCATION} eventKey={VIEW_EDUCATION}>
+          <Nav.Link as={Link} to={ROUTES.ADMIN_CATEGORY_EDUCATION} eventKey={VIEW_EDUCATION} onClick={(e) => handleLinkClick(e, ROUTES.ADMIN_CATEGORY_EDUCATION)}>
             {translate('category.education_materials')}
           </Nav.Link>
         </Nav.Item>
         <Nav.Item>
-          <Nav.Link as={Link} to={ROUTES.ADMIN_CATEGORY_QUESTIONNAIRE} eventKey={VIEW_QUESTIONNAIRE}>
+          <Nav.Link as={Link} to={ROUTES.ADMIN_CATEGORY_QUESTIONNAIRE} eventKey={VIEW_QUESTIONNAIRE} onClick={(e) => handleLinkClick(e, ROUTES.ADMIN_CATEGORY_QUESTIONNAIRE)}>
             {translate('category.questionnaires')}
           </Nav.Link>
         </Nav.Item>

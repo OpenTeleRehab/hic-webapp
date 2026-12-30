@@ -21,6 +21,8 @@ import Multiselect from 'multiselect-react-dropdown';
 import ContributorCard from './contributorCards';
 import _ from 'lodash';
 import { File } from '../../../services/file';
+import useIsDirty from 'hook/useIsDirty';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
 const Acknowledgment = ({ type }) => {
   const localize = useSelector((state) => state.localize);
@@ -47,6 +49,18 @@ const Acknowledgment = ({ type }) => {
   });
   const [content, setContent] = useState('');
   const [partnerContent, setPartnerContent] = useState('');
+  const { isDirty, resetDirty } = useIsDirty({
+    formFields,
+    acknowledgmentFile,
+    content,
+    partnerContent,
+    hideContributors: _.map(selectedContributors, 'id').sort()
+  });
+  const handleLanguageChange = useUnsavedChanges(isDirty, (value) => {
+    // The contributors are not part of the translated page, so their selection is reset separately
+    dispatch(getContributors());
+    setLanguage(value);
+  });
 
   useEffect(() => {
     if (languages.length) {
@@ -67,6 +81,7 @@ const Acknowledgment = ({ type }) => {
 
   useEffect(() => {
     if (staticPage && staticPage.url === type) {
+      resetDirty();
       setFormFields({
         title: staticPage.title || '',
         url: staticPage.url || type,
@@ -76,11 +91,12 @@ const Acknowledgment = ({ type }) => {
       setContent(staticPage.content || '');
       setPartnerContent(staticPage.partner_content || '');
     }
-  }, [staticPage, type]);
+  }, [staticPage, type, resetDirty]);
 
   useEffect(() => {
+    resetDirty();
     setSelectedContributors(_.filter(contributors, (item) => { return item.included_in_acknowledgment === false; }));
-  }, [contributors]);
+  }, [contributors, resetDirty]);
 
   useEffect(() => {
     const selectedIds = selectedContributors.map((item) => { return item.id; });
@@ -92,10 +108,6 @@ const Acknowledgment = ({ type }) => {
   useEffect(() => {
     dispatch(getContributors());
   }, [dispatch]);
-
-  const handleLanguageChange = (value) => {
-    setLanguage(value);
-  };
 
   const handleChange = e => {
     const { name, value } = e.target;
@@ -208,7 +220,9 @@ const Acknowledgment = ({ type }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -235,7 +249,7 @@ const Acknowledgment = ({ type }) => {
               value={languages.filter(option => option.id === language)}
               getOptionLabel={option => `${option.name} ${option.code === option.fallback ? translate('common.default') : ''}`}
               options={languages}
-              onChange={(e) => handleLanguageChange(e.id)}
+              onChange={(e) => e.id !== language && handleLanguageChange(e.id)}
               styles={customSelectStyles}
             />
           </Col>
@@ -426,6 +440,7 @@ const Acknowledgment = ({ type }) => {
         <div className="sticky-bottom d-flex justify-content-end">
           <Button
             onClick={handleConfirm}
+            disabled={!isDirty}
           >
             {translate('common.save')}
           </Button>

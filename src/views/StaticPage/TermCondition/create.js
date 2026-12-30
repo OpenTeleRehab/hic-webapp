@@ -15,6 +15,8 @@ import {
 import Select from 'react-select';
 import scssColors from '../../../scss/custom.scss';
 import { File } from '../../../services/file';
+import useIsDirty from 'hook/useIsDirty';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
 const CreateTermAndCondition = ({ show, editId, handleClose }) => {
   const localize = useSelector((state) => state.localize);
@@ -36,6 +38,9 @@ const CreateTermAndCondition = ({ show, editId, handleClose }) => {
   });
 
   const [content, setContent] = useState('');
+  const { isDirty, resetDirty } = useIsDirty({ formFields, content });
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
+  const handleLanguageChange = useUnsavedChanges(isDirty, setLanguage);
   const [errorTitle, setErrorTitle] = useState(false);
 
   useEffect(() => {
@@ -60,13 +65,14 @@ const CreateTermAndCondition = ({ show, editId, handleClose }) => {
 
   useEffect(() => {
     if (editId && termAndCondition.id) {
+      resetDirty();
       setFormFields({
         version: termAndCondition.version,
         title: termAndCondition.title
       });
       setContent(termAndCondition.content);
     }
-  }, [editId, termAndCondition]);
+  }, [editId, termAndCondition, resetDirty]);
 
   const handleChange = e => {
     const { name, value } = e.target;
@@ -136,7 +142,9 @@ const CreateTermAndCondition = ({ show, editId, handleClose }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -146,8 +154,9 @@ const CreateTermAndCondition = ({ show, editId, handleClose }) => {
       size="lg"
       show={show}
       title={translate(editId ? 'term_and_condition.edit' : 'term_and_condition.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
+      disabledConfirmButton={!isDirty}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>
@@ -159,7 +168,7 @@ const CreateTermAndCondition = ({ show, editId, handleClose }) => {
             value={languages.filter(option => option.id === language)}
             getOptionLabel={option => `${option.name} ${option.code === option.fallback ? translate('common.default') : ''}`}
             options={languages}
-            onChange={(e) => setLanguage(e.id)}
+            onChange={(e) => e.id !== language && handleLanguageChange(e.id)}
             styles={customSelectStyles}
             aria-label={translate('common.language')}
           />

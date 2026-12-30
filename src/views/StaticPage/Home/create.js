@@ -24,6 +24,8 @@ import Select from 'react-select';
 import Multiselect from 'multiselect-react-dropdown';
 import scssColors from '../../../scss/custom.scss';
 import { File } from '../../../services/file';
+import useIsDirty from 'hook/useIsDirty';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
 const CreateHomePage = ({ type, editId }) => {
   const localize = useSelector((state) => state.localize);
@@ -54,6 +56,19 @@ const CreateHomePage = ({ type, editId }) => {
   });
   const [content, setContent] = useState('');
   const [partnerContent, setPartnerContent] = useState('');
+  const { isDirty, resetDirty } = useIsDirty({
+    formFields,
+    materialFile,
+    content,
+    partnerContent,
+    featureResources
+  });
+  const handleLanguageChange = useUnsavedChanges(isDirty, (value) => {
+    // Emptied to be filled again with the saved resources
+    setFeatureResources('');
+    setErrorFeaturedResource(false);
+    setLanguage(value);
+  });
 
   useEffect(() => {
     if (languages.length) {
@@ -78,6 +93,7 @@ const CreateHomePage = ({ type, editId }) => {
 
   useEffect(() => {
     if (staticPage && staticPage.url === type) {
+      resetDirty();
       setFormFields({
         title: staticPage.title || '',
         url: staticPage.url || type,
@@ -90,7 +106,7 @@ const CreateHomePage = ({ type, editId }) => {
       setContent(staticPage.content || '');
       setPartnerContent(staticPage.partner_content || '');
     }
-  }, [staticPage, type]);
+  }, [staticPage, type, resetDirty]);
 
   const enableButtons = () => {
     const languageObj = languages.find(item => item.id === parseInt(language, 10));
@@ -157,14 +173,17 @@ const CreateHomePage = ({ type, editId }) => {
 
   useEffect(() => {
     if (selectedArray.length && !featureResources) {
+      resetDirty();
       setFeatureResources(JSON.stringify([...selectedArray]));
     }
-  }, [selectedArray, featureResources]);
+  }, [selectedArray, featureResources, resetDirty]);
 
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -177,10 +196,6 @@ const CreateHomePage = ({ type, editId }) => {
         backgroundColor: scssColors.infoLight
       }
     })
-  };
-
-  const handleLanguageChange = (value) => {
-    setLanguage(value);
   };
 
   let options = [];
@@ -286,7 +301,7 @@ const CreateHomePage = ({ type, editId }) => {
               value={languages.filter(option => option.id === language)}
               getOptionLabel={option => `${option.name} ${option.code === option.fallback ? translate('common.default') : ''}`}
               options={languages}
-              onChange={(e) => handleLanguageChange(e.id)}
+              onChange={(e) => e.id !== language && handleLanguageChange(e.id)}
               styles={customSelectStyles}
             />
           </Col>
@@ -436,6 +451,7 @@ const CreateHomePage = ({ type, editId }) => {
           <Form.Label column sm="3">{translate('home_feature_resource')}</Form.Label>
           <Col sm="9">
             <Multiselect
+              key={`resources-${language}`}
               displayValue="id"
               optionValueDecorator={(value, option) => option.key}
               selectedValueDecorator={(value, option) => option.key}
@@ -506,6 +522,7 @@ const CreateHomePage = ({ type, editId }) => {
         <div className="sticky-bottom d-flex justify-content-end">
           <Button
             onClick={handleConfirm}
+            disabled={!isDirty}
           >
             {translate('common.save')}
           </Button>

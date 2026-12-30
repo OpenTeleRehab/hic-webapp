@@ -1,15 +1,15 @@
 import React from 'react';
 import { Provider } from 'react-redux';
-import { BrowserRouter } from 'react-router-dom';
 import { LocalizeProvider } from 'react-localize-redux';
 import { ReactKeycloakProvider } from '@react-keycloak/web';
 
-import RouteSwitch from 'routes';
+import AppRouter from 'routes/router';
 import store from 'store';
 import keycloak from 'utils/keycloak';
 
 import 'scss/app.scss';
 import SplashScreen from 'components/SplashScreen';
+import { AlertDialogProvider } from 'components/AlertDialog';
 import ConfigurationProvider from './ConfigurationProvider';
 
 const App = () => {
@@ -25,9 +25,9 @@ const App = () => {
       <Provider store={store}>
         <ConfigurationProvider>
           <LocalizeProvider store={store}>
-            <BrowserRouter>
-              <RouteSwitch />
-            </BrowserRouter>
+            <AlertDialogProvider>
+              <AppRouter />
+            </AlertDialogProvider>
           </LocalizeProvider>
         </ConfigurationProvider>
       </Provider>

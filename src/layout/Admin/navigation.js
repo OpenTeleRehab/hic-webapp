@@ -7,11 +7,13 @@ import Dialog from 'components/Dialog';
 import { useKeycloak } from '@react-keycloak/web';
 import { useSelector } from 'react-redux';
 import { BsChevronDoubleLeft } from 'react-icons/bs';
+import { useGuardedLink } from 'hook/useUnsavedChanges';
 
 const navItems = [];
 
 const Navigation = ({ translate }) => {
   const { keycloak } = useKeycloak();
+  const handleLinkClick = useGuardedLink();
   const [show, setShow] = useState(false);
   const { profile } = useSelector((state) => state.auth);
 
@@ -51,7 +53,7 @@ const Navigation = ({ translate }) => {
   return (
     <Navbar bg="primary" variant="dark" expand="xl" className="main-nav fixed-top">
       <Navbar.Brand className="d-flex justify-content-between">
-        <Link to={ROUTES.ADMIN} className="logo">
+        <Link to={ROUTES.ADMIN} className="logo" onClick={(e) => handleLinkClick(e, ROUTES.ADMIN)}>
           <img
             src="/images/logo.png"
             className="img-fluid logo-maximize"
@@ -90,6 +92,7 @@ const Navigation = ({ translate }) => {
               return (
                 <NavLink
                   to={to}
+                  onClick={(e) => handleLinkClick(e, to)}
                   end={exact}
                   key={key}
                   className="d-flex align-items-center nav-link"
@@ -111,7 +114,7 @@ const Navigation = ({ translate }) => {
               <Dropdown.Menu
                 align="end"
               >
-                <Dropdown.Item as={Link} to={ROUTES.PROFILE}>
+                <Dropdown.Item as={Link} to={ROUTES.PROFILE} onClick={(e) => handleLinkClick(e, ROUTES.PROFILE)}>
                   {translate('common.profile.update')}
                 </Dropdown.Item>
                 <Dropdown.Item onClick={handleShow}>{translate('common.logout')}</Dropdown.Item>
