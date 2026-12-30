@@ -8,6 +8,7 @@ import Exercise from './Exercise';
 import EducationMaterial from './EducationMaterial';
 import Questionnaire from './Questionnaire';
 import { BsPlus } from 'react-icons/bs';
+import { useGuardedLink } from 'hook/useUnsavedChanges';
 
 const VIEW_EXERCISE = 'exercise';
 const VIEW_EDUCATION = 'education';
@@ -15,6 +16,7 @@ const VIEW_QUESTIONNAIRE = 'questionnaire';
 
 const ServiceSetup = ({ translate }) => {
   const { hash } = useLocation();
+  const handleLinkClick = useGuardedLink();
   const [view, setView] = useState(undefined);
 
   useEffect(() => {
@@ -57,17 +59,17 @@ const ServiceSetup = ({ translate }) => {
 
       <Nav variant="tabs" activeKey={view}>
         <Nav.Item>
-          <Nav.Link as={Link} to={ROUTES.SERVICE_SETUP} eventKey={VIEW_EXERCISE}>
+          <Nav.Link as={Link} to={ROUTES.SERVICE_SETUP} eventKey={VIEW_EXERCISE} onClick={(e) => handleLinkClick(e, ROUTES.SERVICE_SETUP)}>
             {translate('resource.exercises')}
           </Nav.Link>
         </Nav.Item>
         <Nav.Item>
-          <Nav.Link as={Link} to={ROUTES.SERVICE_SETUP_EDUCATION} eventKey={VIEW_EDUCATION}>
+          <Nav.Link as={Link} to={ROUTES.SERVICE_SETUP_EDUCATION} eventKey={VIEW_EDUCATION} onClick={(e) => handleLinkClick(e, ROUTES.SERVICE_SETUP_EDUCATION)}>
             {translate('resource.education_materials')}
           </Nav.Link>
         </Nav.Item>
         <Nav.Item>
-          <Nav.Link as={Link} to={ROUTES.SERVICE_SETUP_QUESTIONNAIRE} eventKey={VIEW_QUESTIONNAIRE}>
+          <Nav.Link as={Link} to={ROUTES.SERVICE_SETUP_QUESTIONNAIRE} eventKey={VIEW_QUESTIONNAIRE} onClick={(e) => handleLinkClick(e, ROUTES.SERVICE_SETUP_QUESTIONNAIRE)}>
             {translate('resource.questionnaires')}
           </Nav.Link>
         </Nav.Item>

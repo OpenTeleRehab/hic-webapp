@@ -11,6 +11,7 @@ import CreateLanguage from 'views/Translation/Language/create';
 
 import * as ROUTES from 'variables/routes';
 import { USER_ROLES } from 'variables/user';
+import { useGuardedLink } from 'hook/useUnsavedChanges';
 
 const VIEW_TRANSLATION = 'translation';
 const VIEW_LANGUAGE = 'language';
@@ -18,6 +19,7 @@ const VIEW_LANGUAGE = 'language';
 const Translation = ({ translate }) => {
   const { keycloak } = useKeycloak();
   const { hash } = useLocation();
+  const handleLinkClick = useGuardedLink();
   const [view, setView] = useState(undefined);
   const [show, setShow] = useState(false);
   const [editId, setEditId] = useState();
@@ -65,14 +67,14 @@ const Translation = ({ translate }) => {
       <Nav variant="tabs" activeKey={view}>
         { keycloak.hasRealmRole(USER_ROLES.MANAGE_TRANSLATION) && (
           <Nav.Item>
-            <Nav.Link as={Link} to={ROUTES.ADMIN_TRANSLATIONS} eventKey={VIEW_TRANSLATION}>
+            <Nav.Link as={Link} to={ROUTES.ADMIN_TRANSLATIONS} eventKey={VIEW_TRANSLATION} onClick={(e) => handleLinkClick(e, ROUTES.ADMIN_TRANSLATIONS)}>
               {translate('common.labels')}
             </Nav.Link>
           </Nav.Item>
         )}
         { keycloak.hasRealmRole(USER_ROLES.MANAGE_LANGUAGE) && (
           <Nav.Item>
-            <Nav.Link as={Link} to={ROUTES.ADMIN_TRANSLATIONS_LANGUAGE} eventKey={VIEW_LANGUAGE}>
+            <Nav.Link as={Link} to={ROUTES.ADMIN_TRANSLATIONS_LANGUAGE} eventKey={VIEW_LANGUAGE} onClick={(e) => handleLinkClick(e, ROUTES.ADMIN_TRANSLATIONS_LANGUAGE)}>
               {translate('common.languages')}
             </Nav.Link>
           </Nav.Item>

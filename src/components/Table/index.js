@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { Children, cloneElement, useState } from 'react';
+import { TemplateConnector } from '@devexpress/dx-react-core';
 import {
   FilteringState,
   SearchState,
@@ -19,6 +20,7 @@ import {
   TableEditRow,
   TableEditColumn
 } from '@devexpress/dx-react-grid-bootstrap4';
+import { Form } from 'react-bootstrap';
 import PropTypes from 'prop-types';
 import { getTranslate } from 'react-localize-redux';
 
@@ -27,6 +29,7 @@ import SearchInput from 'components/Table/SearchPanel/Input';
 import FilterToggle from 'components/Table/FilterToggle';
 import ToggleButton from 'components/Table/ColumnChooser/ToggleButton';
 import FilterCells from 'components/Table/FilterCells';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
 import '@icon/open-iconic/open-iconic.css';
 import '@devexpress/dx-react-grid-bootstrap4/dist/dx-react-grid-bootstrap4.css';
@@ -34,6 +37,63 @@ import { useSelector } from 'react-redux';
 
 const FilterRow = (props) => <Table.Row className="filter" {...props} />;
 const FixedColumnCell = (props) => <TableFixedColumns.Cell {...props} showLeftDivider={false} />;
+// The grid only sets non-editable cells to readonly, which Bootstrap 5 no longer styles as disabled
+const EditCell = (props) => (
+  <TableEditRow.Cell {...props}>
+    {props.editingEnabled === false ? <Form.Control type="text" value={props.value || ''} disabled /> : props.children}
+  </TableEditRow.Cell>
+);
+
+EditCell.propTypes = {
+  editingEnabled: PropTypes.bool,
+  value: PropTypes.any,
+  children: PropTypes.node
+};
+
+const isRowDirty = (row, changes = {}) => (
+  Object.keys(changes).some(name => (changes[name] || '') !== (row[name] || ''))
+);
+
+// Disables the save button of an edited row without changes, and asks for confirmation before cancelling one with changes
+const EditCommands = ({ isDirty, children }) => {
+  const commands = Children.toArray(children);
+  const cancelCommand = commands.find(command => command.props.id === 'cancel');
+  const handleCancel = useUnsavedChanges(isDirty, cancelCommand && cancelCommand.props.onExecute);
+
+  return commands.map(command => {
+    switch (command.props.id) {
+      case 'commit':
+        return cloneElement(command, { disabled: !isDirty });
+      case 'cancel':
+        return cloneElement(command, { onExecute: handleCancel });
+      default:
+        return command;
+    }
+  });
+};
+
+EditCommands.propTypes = {
+  isDirty: PropTypes.bool,
+  children: PropTypes.node
+};
+
+const EditCommandCell = ({ children, ...props }) => (
+  <TemplateConnector>
+    {({ rowChanges }) => (
+      <TableEditColumn.Cell {...props}>
+        <EditCommands isDirty={isRowDirty(props.row, rowChanges[props.tableRow.rowId])}>
+          {children}
+        </EditCommands>
+      </TableEditColumn.Cell>
+    )}
+  </TemplateConnector>
+);
+
+EditCommandCell.propTypes = {
+  children: PropTypes.node,
+  row: PropTypes.object,
+  tableRow: PropTypes.object
+};
 
 const CustomTable = ({ rows, columns, columnExtensions = [], pageSize, setPageSize, pageSizes = [60, 120, 180, 240], currentPage, setCurrentPage, totalCount, setSearchValue, setFilters, filters, showInlineEdited, editingStateColumnExtensions, commitChanges, editingRowIds, setEditingRowIds, hideSearchFilter, hidePagination, onRowClick }) => {
   const localize = useSelector((state) => state.localize);
@@ -83,8 +143,8 @@ const CustomTable = ({ rows, columns, columnExtensions = [], pageSize, setPageSi
         : <Table columnExtensions={tableColumnExtensions} />
       }
       <TableHeaderRow />
-      <TableEditRow />
-      {showInlineEdited && <TableEditColumn showEditCommand /> }
+      <TableEditRow cellComponent={EditCell} />
+      {showInlineEdited && <TableEditColumn showEditCommand cellComponent={EditCommandCell} /> }
       {showFilter && <TableFilterRow rowComponent={FilterRow} cellComponent={FilterCells} messages={{ filterPlaceholder: translate('common.search.placeholder') }} />}
       <TableFixedColumns rightColumns={rightColumns} cellComponent={FixedColumnCell} />
       <TableColumnVisibility columnExtensions={tableColumnVisibilityColumnExtensions} />

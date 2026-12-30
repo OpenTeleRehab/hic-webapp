@@ -22,6 +22,8 @@ import { Editor } from '@tinymce/tinymce-react';
 import Select from 'react-select';
 import scssColors from '../../../scss/custom.scss';
 import { File } from '../../../services/file';
+import useIsDirty from 'hook/useIsDirty';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
 const AboutUs = ({ type }) => {
   const localize = useSelector((state) => state.localize);
@@ -46,6 +48,15 @@ const AboutUs = ({ type }) => {
   });
   const [content, setContent] = useState('');
   const [partnerContent, setPartnerContent] = useState('');
+  const { isDirty, resetDirty } = useIsDirty({
+    formFields,
+    aboutUsFile,
+    content,
+    partnerContent
+  });
+  const handleLanguageChange = useUnsavedChanges(isDirty, (value) => {
+    setLanguage(value);
+  });
 
   useEffect(() => {
     if (languages.length) {
@@ -71,6 +82,7 @@ const AboutUs = ({ type }) => {
 
   useEffect(() => {
     if (staticPage && staticPage.url === type) {
+      resetDirty();
       setFormFields({
         title: staticPage.title || '',
         url: staticPage.url || type,
@@ -80,11 +92,7 @@ const AboutUs = ({ type }) => {
       setContent(staticPage.content || '');
       setPartnerContent(staticPage.partner_content || '');
     }
-  }, [staticPage, type]);
-
-  const handleLanguageChange = (value) => {
-    setLanguage(value);
-  };
+  }, [staticPage, type, resetDirty]);
 
   const handleChange = e => {
     const { name, value } = e.target;
@@ -174,7 +182,9 @@ const AboutUs = ({ type }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -205,7 +215,7 @@ const AboutUs = ({ type }) => {
               value={languages.filter(option => option.id === language)}
               getOptionLabel={option => `${option.name} ${option.code === option.fallback ? translate('common.default') : ''}`}
               options={languages}
-              onChange={(e) => handleLanguageChange(e.id)}
+              onChange={(e) => e.id !== language && handleLanguageChange(e.id)}
               styles={customSelectStyles}
             />
           </Col>
@@ -376,6 +386,7 @@ const AboutUs = ({ type }) => {
         <div className="sticky-bottom d-flex justify-content-end">
           <Button
             onClick={handleConfirm}
+            disabled={!isDirty}
           >
             {translate('common.save')}
           </Button>

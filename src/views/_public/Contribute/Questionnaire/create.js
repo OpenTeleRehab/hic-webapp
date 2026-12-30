@@ -29,13 +29,16 @@ import Select from 'react-select';
 import scssColors from '../../../../scss/custom.scss';
 import Question from './Question';
 import FallbackText from '../../../../components/Form/FallbackText';
+import useIsDirty from 'hook/useIsDirty';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
-const CreateQuestionnaire = ({ translate, hash, editItem, setEditItem, showReviewModal }) => {
+const CreateQuestionnaire = ({ translate, hash, editItem, setEditItem, showReviewModal, isSubmitted, onDirtyChange }) => {
   const dispatch = useDispatch();
   const resetQuestionFormFields = { title: '', type: 'checkbox', answers: [{ description: '' }, { description: '' }], file: null };
   const { languages, activeLanguage } = useSelector(state => state.language);
   const { questionnaire } = useSelector(state => state.questionnaire);
-  const { questionnaires } = useSelector(state => state.contribute);
+  const contribute = useSelector(state => state.contribute);
+  const { questionnaires } = contribute;
   const [getQuestionnaires, setGetQuestionnaires] = useState([]);
   const { categoryTreeData } = useSelector((state) => state.category);
   const [language, setLanguage] = useState('');
@@ -60,6 +63,12 @@ const CreateQuestionnaire = ({ translate, hash, editItem, setEditItem, showRevie
 
   const [categoryError, setCategoryError] = useState(false);
   const [errorClass, setErrorClass] = useState('');
+  const { isDirty, resetDirty } = useIsDirty({
+    formFields,
+    // `answer` is a leftover of removing an answer
+    questions: _.map(questions, (question) => _.omit(question, 'answer')),
+    categories: _.union(...Object.values(selectedCategories)).sort()
+  });
 
   useEffect(() => {
     const lang = languages.find((language) => language.code === activeLanguage);
@@ -80,6 +89,7 @@ const CreateQuestionnaire = ({ translate, hash, editItem, setEditItem, showRevie
 
   useEffect(() => {
     if (id && questionnaire.id) {
+      resetDirty();
       setFormFields({
         id: questionnaire.id,
         title: questionnaire.title,
@@ -102,7 +112,7 @@ const CreateQuestionnaire = ({ translate, hash, editItem, setEditItem, showRevie
         setSelectedCategories(rootCategoryStructure);
       }
     }
-  }, [id, questionnaire, categoryTreeData, language]);
+  }, [id, questionnaire, categoryTreeData, language, resetDirty]);
 
   useEffect(() => {
     setGetQuestionnaires(questionnaires);
@@ -110,6 +120,7 @@ const CreateQuestionnaire = ({ translate, hash, editItem, setEditItem, showRevie
 
   useEffect(() => {
     if (editItem && editItem.type === 'questionnaire' && hash.includes('#questionnaire')) {
+      resetDirty();
       setFormFields({
         id: editItem.id,
         title: editItem.title,
@@ -131,7 +142,7 @@ const CreateQuestionnaire = ({ translate, hash, editItem, setEditItem, showRevie
         setSelectedCategories(rootCategoryStructure);
       }
     }
-  }, [editItem, categoryTreeData, hash]);
+  }, [editItem, categoryTreeData, hash, resetDirty]);
 
   const handleChange = e => {
     const { name, value } = e.target;
@@ -201,6 +212,7 @@ const CreateQuestionnaire = ({ translate, hash, editItem, setEditItem, showRevie
   };
 
   const handleResetForm = () => {
+    resetDirty();
     setSelectedCategories([]);
     setQuestions([resetQuestionFormFields]);
     setFormFields({
@@ -269,11 +281,31 @@ const CreateQuestionnaire = ({ translate, hash, editItem, setEditItem, showRevie
     navigate(replaceRoute(ROUTES.LIBRARY, activeLanguage));
   };
 
+  // Items added before are lost too when leaving
+  const hasAddedItems = !id && [contribute.exercises, contribute.educationMaterials, contribute.questionnaires].some((items) => items.length > 0);
+  const hasChanges = !isSubmitted && (isDirty || hasAddedItems);
+
+  // Lets the page guard its content types, which only lose the current form and not the items added before
+  useEffect(() => {
+    onDirtyChange(!isSubmitted && isDirty);
+
+    return () => onDirtyChange(false);
+  }, [isSubmitted, isDirty, onDirtyChange]);
+
+  // With an empty form, submitting opens the review of the items added before
+  const canSubmit = isDirty || (!id && getQuestionnaires.length > 0);
+
+  const handleCancelTranslation = useUnsavedChanges(hasChanges, () => {
+    navigate(replaceRoute(ROUTES.LIBRARY_QUESTIONNAIRE_DETAIL.replace(':slug', questionnaire.slug), activeLanguage));
+  });
+
   const handleCancel = () => {
     if (id) {
-      navigate(replaceRoute(ROUTES.LIBRARY_QUESTIONNAIRE_DETAIL.replace(':slug', questionnaire.slug), activeLanguage));
-    } else {
+      handleCancelTranslation();
+    } else if (hasChanges) {
       setShowCancelModal(true);
+    } else {
+      handleConfirmCancelModal();
     }
   };
 
@@ -403,7 +435,7 @@ const CreateQuestionnaire = ({ translate, hash, editItem, setEditItem, showRevie
               <BsPlusCircle size={20} className="mb-1"/> {translate('questionnaire.new.question')}
             </Button>
           }
-          <Button onClick={handleSubmit}>
+          <Button onClick={handleSubmit} disabled={!canSubmit}>
             {translate('common.submit')}
           </Button>
           {!id &&
@@ -411,7 +443,7 @@ const CreateQuestionnaire = ({ translate, hash, editItem, setEditItem, showRevie
               className="ms-2"
               variant="outline-primary"
               onClick={handleAddMore}
-              disabled={isLoading}
+              disabled={(!isDirty && !editItem) || isLoading}
             >
               {translate('common.add_more')}
             </Button>
@@ -446,7 +478,9 @@ CreateQuestionnaire.propTypes = {
   hash: PropTypes.string,
   editItem: PropTypes.object,
   setEditItem: PropTypes.func,
-  showReviewModal: PropTypes.func
+  showReviewModal: PropTypes.func,
+  isSubmitted: PropTypes.bool,
+  onDirtyChange: PropTypes.func
 };
 
 export default withLocalize(CreateQuestionnaire);

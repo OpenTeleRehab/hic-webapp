@@ -31,15 +31,18 @@ import Select from 'react-select';
 import scssColors from '../../../../scss/custom.scss';
 import FallbackText from '../../../../components/Form/FallbackText';
 import FileInput from '../../../../components/Form/FileInput';
+import useIsDirty from 'hook/useIsDirty';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
-const CreateEducationMaterial = ({ translate, hash, editItem, setEditItem, showReviewModal }) => {
+const CreateEducationMaterial = ({ translate, hash, editItem, setEditItem, showReviewModal, isSubmitted, onDirtyChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
   const { maxFileSize } = settings.educationMaterial;
   const { languages, activeLanguage } = useSelector(state => state.language);
   const { educationMaterial } = useSelector(state => state.educationMaterial);
-  const { educationMaterials } = useSelector(state => state.contribute);
+  const contribute = useSelector(state => state.contribute);
+  const { educationMaterials } = contribute;
   const { categoryTreeData } = useSelector((state) => state.category);
   const [getEducationMaterials, setGetEducationMaterials] = useState([]);
   const [language, setLanguage] = useState('');
@@ -61,6 +64,10 @@ const CreateEducationMaterial = ({ translate, hash, editItem, setEditItem, showR
 
   const [categoryError, setCategoryError] = useState(false);
   const [errorClass, setErrorClass] = useState('');
+  const { isDirty, resetDirty } = useIsDirty({
+    formFields,
+    categories: _.union(...Object.values(selectedCategories)).sort()
+  });
 
   useEffect(() => {
     const lang = languages.find((language) => language.code === activeLanguage);
@@ -77,6 +84,7 @@ const CreateEducationMaterial = ({ translate, hash, editItem, setEditItem, showR
 
   useEffect(() => {
     if (id && educationMaterial.id) {
+      resetDirty();
       setFormFields({
         id: educationMaterial.id,
         title: educationMaterial.title,
@@ -101,10 +109,11 @@ const CreateEducationMaterial = ({ translate, hash, editItem, setEditItem, showR
 
       setMaterialFile(educationMaterial.file);
     }
-  }, [id, educationMaterial, categoryTreeData, language]);
+  }, [id, educationMaterial, categoryTreeData, language, resetDirty]);
 
   useEffect(() => {
     if (editItem && editItem.type === 'education' && hash.includes('#education')) {
+      resetDirty();
       setFormFields({
         id: editItem.id,
         title: editItem.title,
@@ -125,7 +134,7 @@ const CreateEducationMaterial = ({ translate, hash, editItem, setEditItem, showR
         setSelectedCategories(rootCategoryStructure);
       }
     }
-  }, [editItem, categoryTreeData, hash]);
+  }, [editItem, categoryTreeData, hash, resetDirty]);
 
   useEffect(() => {
     dispatch(getCategoryTreeData({ type: LIBRARY_TYPES.MATERIAL, lang: language }));
@@ -216,6 +225,7 @@ const CreateEducationMaterial = ({ translate, hash, editItem, setEditItem, showR
   };
 
   const handleResetForm = () => {
+    resetDirty();
     setMaterialFile('');
     setSelectedCategories([]);
     setFormFields({
@@ -266,11 +276,31 @@ const CreateEducationMaterial = ({ translate, hash, editItem, setEditItem, showR
     navigate(replaceRoute(ROUTES.LIBRARY, activeLanguage));
   };
 
+  // Items added before are lost too when leaving
+  const hasAddedItems = !id && [contribute.exercises, contribute.educationMaterials, contribute.questionnaires].some((items) => items.length > 0);
+  const hasChanges = !isSubmitted && (isDirty || hasAddedItems);
+
+  // Lets the page guard its content types, which only lose the current form and not the items added before
+  useEffect(() => {
+    onDirtyChange(!isSubmitted && isDirty);
+
+    return () => onDirtyChange(false);
+  }, [isSubmitted, isDirty, onDirtyChange]);
+
+  // With an empty form, submitting opens the review of the items added before
+  const canSubmit = isDirty || (!id && getEducationMaterials.length > 0);
+
+  const handleCancelTranslation = useUnsavedChanges(hasChanges, () => {
+    navigate(replaceRoute(ROUTES.LIBRARY_EDUCATION_MATERIAL_DETAIL.replace(':slug', educationMaterial.slug), activeLanguage));
+  });
+
   const handleCancel = () => {
     if (id) {
-      navigate(replaceRoute(ROUTES.LIBRARY_EDUCATION_MATERIAL_DETAIL.replace(':slug', educationMaterial.slug), activeLanguage));
-    } else {
+      handleCancelTranslation();
+    } else if (hasChanges) {
       setShowCancelModal(true);
+    } else {
+      handleConfirmCancelModal();
     }
   };
 
@@ -390,7 +420,7 @@ const CreateEducationMaterial = ({ translate, hash, editItem, setEditItem, showR
         </Row>
 
         <div className="sticky-bottom d-flex justify-content-end">
-          <Button onClick={handleSubmit}>
+          <Button onClick={handleSubmit} disabled={!canSubmit}>
             {translate('common.submit')}
           </Button>
           {!id &&
@@ -398,7 +428,7 @@ const CreateEducationMaterial = ({ translate, hash, editItem, setEditItem, showR
               className="ms-2"
               variant="outline-primary"
               onClick={handleAddMore}
-              disabled={isLoading}
+              disabled={(!isDirty && !editItem) || isLoading}
             >
               {translate('common.add_more')}
             </Button>
@@ -433,7 +463,9 @@ CreateEducationMaterial.propTypes = {
   hash: PropTypes.string,
   editItem: PropTypes.object,
   setEditItem: PropTypes.func,
-  showReviewModal: PropTypes.func
+  showReviewModal: PropTypes.func,
+  isSubmitted: PropTypes.bool,
+  onDirtyChange: PropTypes.func
 };
 
 export default withLocalize(CreateEducationMaterial);

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Button, Form, Row } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
-import { useNavigate } from 'react-router-dom';
 import { FaGlobe } from 'react-icons/fa';
 import { updateUserProfile } from 'store/auth/actions';
 import Select from 'react-select';
@@ -10,17 +9,18 @@ import scssColors from 'scss/custom.scss';
 import settings from 'settings';
 import { useKeycloak } from '@react-keycloak/web';
 import { checkFederatedUser } from 'utils/user';
+import useIsDirty from 'hook/useIsDirty';
+import useUnsavedChanges, { useGoBack } from 'hook/useUnsavedChanges';
 
 const Profile = ({ translate }) => {
   const dispatch = useDispatch();
   const { keycloak } = useKeycloak();
-  const navigate = useNavigate();
+  const goBack = useGoBack();
   const { profile } = useSelector((state) => state.auth);
   const languages = useSelector(state => state.language.languages);
 
   const [errorLastName, setErrorLastName] = useState(false);
   const [errorFirstName, setErrorFirstName] = useState(false);
-  const [disabled, setDisable] = useState(true);
 
   const [formFields, setFormFields] = useState({
     id: '',
@@ -32,19 +32,16 @@ const Profile = ({ translate }) => {
     clinic_id: '',
     language_id: ''
   });
+  const { isDirty, resetDirty } = useIsDirty(formFields);
+  const handleCancel = useUnsavedChanges(isDirty, goBack);
+
   const handleChange = e => {
     const { name, value } = e.target;
     setFormFields({ ...formFields, [name]: value });
-    setDisable(false);
   };
 
   const handleSingleSelectChange = (key, value) => {
     setFormFields({ ...formFields, [key]: value });
-    setDisable(false);
-  };
-
-  const handleCancel = () => {
-    navigate(-1);
   };
 
   const handleSave = () => {
@@ -70,7 +67,7 @@ const Profile = ({ translate }) => {
       dispatch(updateUserProfile(data))
         .then((result) => {
           if (result) {
-            navigate(-1);
+            goBack();
           }
         });
     }
@@ -78,6 +75,7 @@ const Profile = ({ translate }) => {
 
   useEffect(() => {
     if (profile) {
+      resetDirty();
       setFormFields({
         id: profile.id,
         email: profile.email,
@@ -89,7 +87,7 @@ const Profile = ({ translate }) => {
         language_id: profile.language_id || ''
       });
     }
-  }, [profile]);
+  }, [profile, resetDirty]);
 
   if (profile === undefined) {
     return React.Fragment;
@@ -109,7 +107,9 @@ const Profile = ({ translate }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleSave();
+      if (isDirty) {
+        handleSave();
+      }
     }
   };
 
@@ -209,7 +209,7 @@ const Profile = ({ translate }) => {
         )}
         <div>
           <Button
-            disabled={disabled}
+            disabled={!isDirty}
             type="button"
             className="btn btn-primary"
             onClick={handleSave}
@@ -221,6 +221,7 @@ const Profile = ({ translate }) => {
             className="ms-2"
             variant="outline-dark"
             onClick={handleCancel}
+            onKeyPress={(e) => e.key === 'Enter' && e.stopPropagation()}
           >
             {translate('common.cancel')}
           </Button>

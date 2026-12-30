@@ -12,7 +12,7 @@ import {
   Accordion,
   Alert
 } from 'react-bootstrap';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   BsUpload,
@@ -52,6 +52,8 @@ import SelectLanguage from '../_Partials/SelectLanguage';
 import useInterval from 'hook/useInterval';
 import { Exercise } from 'services/exercise';
 import settings from '../../../settings';
+import useIsDirty from 'hook/useIsDirty';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
 const CreateExercise = ({ translate }) => {
   const dispatch = useDispatch();
@@ -89,6 +91,16 @@ const CreateExercise = ({ translate }) => {
   const [inputValueError, setInputValueError] = useState([]);
   const [selectedCategories, setSelectedCategories] = useState({});
   const [expanded, setExpanded] = useState([]);
+  const { isDirty, resetDirty } = useIsDirty({
+    formFields,
+    additionalFields,
+    mediaUploads,
+    categories: _.union(...Object.values(selectedCategories)).sort()
+  });
+  const handleCancel = useUnsavedChanges(isDirty, () => {
+    cancelEditing();
+    navigate(ROUTES.ADMIN_RESOURCES);
+  });
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [categoryError, setCategoryError] = useState(false);
   const [errorClass, setErrorClass] = useState('');
@@ -140,6 +152,7 @@ const CreateExercise = ({ translate }) => {
 
   useEffect(() => {
     if (isEditingTranslation && exercise) {
+      resetDirty();
       if (_.isEmpty(editTranslation)) {
         setFormFields({
           id: exercise.id,
@@ -173,10 +186,11 @@ const CreateExercise = ({ translate }) => {
         setSelectedCategories(rootCategoryStructure);
       }
     }
-  }, [isEditingTranslation, editTranslation, categoryTreeData, exercise]);
+  }, [isEditingTranslation, editTranslation, categoryTreeData, exercise, resetDirty]);
 
   useEffect(() => {
     if (isEditingItem) {
+      resetDirty();
       const showSetsReps = exercise.sets > 0;
       setFormFields({
         title: exercise.title,
@@ -200,7 +214,7 @@ const CreateExercise = ({ translate }) => {
         setSelectedCategories(rootCategoryStructure);
       }
     }
-  }, [isEditingItem, categoryTreeData, exercise]);
+  }, [isEditingItem, categoryTreeData, exercise, resetDirty]);
 
   useInterval(() => {
     if (id && !exercise.blocked_editing) {
@@ -412,7 +426,9 @@ const CreateExercise = ({ translate }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleSave();
+      if (canSubmit) {
+        handleSave();
+      }
     }
   };
 
@@ -429,6 +445,9 @@ const CreateExercise = ({ translate }) => {
   const enableSave = () => {
     return exercise.status === STATUS.approved && _.isEmpty(editTranslations);
   };
+
+  // Approving is possible without editing anything
+  const canSubmit = isDirty || (!!id && !enableSave());
 
   const enableReject = () => {
     if (exercise.status === STATUS.pending || exercise.status === STATUS.approved) {
@@ -719,7 +738,7 @@ const CreateExercise = ({ translate }) => {
 
         <div className="sticky-bottom d-flex justify-content-end">
           { !id && (
-            <Button onClick={handleSave} disabled={isLoading || disabledEditing()}>
+            <Button onClick={handleSave} disabled={!canSubmit || isLoading || disabledEditing()}>
               {translate('common.save')}
             </Button>
           )}
@@ -727,8 +746,8 @@ const CreateExercise = ({ translate }) => {
           { id && (
             <>
               {enableSave()
-                ? <Button onClick={handleSave} disabled={isLoading || disabledEditing()}>{translate('common.save')}</Button>
-                : <Button onClick={handleSave} disabled={isLoading || disabledEditing()}>{translate('common.approve')}</Button>
+                ? <Button onClick={handleSave} disabled={!canSubmit || isLoading || disabledEditing()}>{translate('common.save')}</Button>
+                : <Button onClick={handleSave} disabled={!canSubmit || isLoading || disabledEditing()}>{translate('common.approve')}</Button>
               }
 
               {enableDelete() &&
@@ -758,10 +777,9 @@ const CreateExercise = ({ translate }) => {
           <Button
             className="ms-2"
             variant="outline-dark"
-            as={Link}
-            to={ROUTES.ADMIN_RESOURCES}
+            onClick={handleCancel}
+            onKeyPress={(e) => e.key === 'Enter' && e.stopPropagation()}
             disabled={isLoading}
-            onClick={cancelEditing}
           >
             {translate('common.cancel')}
           </Button>

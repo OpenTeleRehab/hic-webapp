@@ -10,7 +10,7 @@ import {
   Alert
 } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import * as ROUTES from '../../../variables/routes';
 import {
   createQuestionnaire,
@@ -44,6 +44,8 @@ import SelectLanguage from '../_Partials/SelectLanguage';
 import useInterval from 'hook/useInterval';
 import { Questionnaire } from 'services/questionnaire';
 import settings from '../../../settings';
+import useIsDirty from 'hook/useIsDirty';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
 const CreateQuestionnaire = ({ translate }) => {
   const dispatch = useDispatch();
@@ -66,6 +68,16 @@ const CreateQuestionnaire = ({ translate }) => {
   const [titleError, setTitleError] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [questions, setQuestions] = useState([{ title: '', type: 'checkbox', answers: [{ description: '' }, { description: '' }], file: null }]);
+  const { isDirty, resetDirty } = useIsDirty({
+    formFields,
+    // `answer` is a leftover of editing the answers
+    questions: _.map(questions, (question) => _.omit(question, 'answer')),
+    categories: _.union(...Object.values(selectedCategories)).sort()
+  });
+  const handleCancel = useUnsavedChanges(isDirty, () => {
+    cancelEditing();
+    navigate(ROUTES.SERVICE_SETUP_QUESTIONNAIRE);
+  });
   const [questionTitleError, setQuestionTitleError] = useState([]);
   const [answerFieldError, setAnswerFieldError] = useState([]);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -110,6 +122,7 @@ const CreateQuestionnaire = ({ translate }) => {
 
   useEffect(() => {
     if (isEditingTranslation && questionnaire) {
+      resetDirty();
       if (_.isEmpty(editTranslation)) {
         setFormFields({
           id: questionnaire.id,
@@ -157,10 +170,11 @@ const CreateQuestionnaire = ({ translate }) => {
         setSelectedCategories(rootCategoryStructure);
       }
     }
-  }, [isEditingTranslation, editTranslation, categoryTreeData, questionnaire]);
+  }, [isEditingTranslation, editTranslation, categoryTreeData, questionnaire, resetDirty]);
 
   useEffect(() => {
     if (isEditingItem) {
+      resetDirty();
       setFormFields({
         title: questionnaire.title,
         description: questionnaire.description
@@ -186,7 +200,7 @@ const CreateQuestionnaire = ({ translate }) => {
         setSelectedCategories(rootCategoryStructure);
       }
     }
-  }, [isEditingItem, categoryTreeData, questionnaire]);
+  }, [isEditingItem, categoryTreeData, questionnaire, resetDirty]);
 
   useInterval(() => {
     if (id && !questionnaire.blocked_editing) {
@@ -323,7 +337,9 @@ const CreateQuestionnaire = ({ translate }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleSave();
+      if (canSubmit) {
+        handleSave();
+      }
     }
   };
 
@@ -340,6 +356,9 @@ const CreateQuestionnaire = ({ translate }) => {
   const enableSave = () => {
     return questionnaire.status === STATUS.approved && _.isEmpty(editTranslations);
   };
+
+  // Approving is possible without editing anything
+  const canSubmit = isDirty || (!!id && !enableSave());
 
   const enableReject = () => {
     if (questionnaire.status === STATUS.pending || questionnaire.status === STATUS.approved) {
@@ -474,15 +493,15 @@ const CreateQuestionnaire = ({ translate }) => {
                 </Button>
                 <div className="py-2 questionnaire-save-cancel-wrapper px-3">
                   { !id && (
-                    <Button onClick={handleSave} disabled={isLoading || disabledEditing()}>
+                    <Button onClick={handleSave} disabled={!canSubmit || isLoading || disabledEditing()}>
                       {translate('common.save')}
                     </Button>
                   )}
                   { id && (
                     <>
                       {questionnaire.status === STATUS.approved
-                        ? <Button onClick={handleSave} disabled={isLoading || disabledEditing()}>{translate('common.save')}</Button>
-                        : <Button onClick={handleSave} disabled={isLoading || disabledEditing()}>{translate('common.approve')}</Button>
+                        ? <Button onClick={handleSave} disabled={!canSubmit || isLoading || disabledEditing()}>{translate('common.save')}</Button>
+                        : <Button onClick={handleSave} disabled={!canSubmit || isLoading || disabledEditing()}>{translate('common.approve')}</Button>
                       }
 
                       {questionnaire.status === STATUS.rejected &&
@@ -511,10 +530,9 @@ const CreateQuestionnaire = ({ translate }) => {
                   <Button
                     className="ms-2"
                     variant="outline-dark"
-                    as={Link}
-                    to={ROUTES.SERVICE_SETUP_QUESTIONNAIRE}
+                    onClick={handleCancel}
+                    onKeyPress={(e) => e.key === 'Enter' && e.stopPropagation()}
                     disabled={isLoading}
-                    onClick={cancelEditing}
                   >
                     {translate('common.cancel')}
                   </Button>
@@ -537,8 +555,8 @@ const CreateQuestionnaire = ({ translate }) => {
                   { id && (
                     <>
                       {enableSave()
-                        ? <Button onClick={handleSave} disabled={isLoading || disabledEditing()}>{translate('common.save')}</Button>
-                        : <Button onClick={handleSave} disabled={isLoading || disabledEditing()}>{translate('common.approve')}</Button>
+                        ? <Button onClick={handleSave} disabled={!canSubmit || isLoading || disabledEditing()}>{translate('common.save')}</Button>
+                        : <Button onClick={handleSave} disabled={!canSubmit || isLoading || disabledEditing()}>{translate('common.approve')}</Button>
                       }
 
                       {enableDelete() &&
@@ -568,8 +586,8 @@ const CreateQuestionnaire = ({ translate }) => {
                   <Button
                     className="ms-2"
                     variant="outline-dark"
-                    as={Link}
-                    to={ROUTES.SERVICE_SETUP_QUESTIONNAIRE}
+                    onClick={handleCancel}
+                    onKeyPress={(e) => e.key === 'Enter' && e.stopPropagation()}
                     disabled={isLoading || disabledEditing()}
                   >
                     {translate('common.cancel')}

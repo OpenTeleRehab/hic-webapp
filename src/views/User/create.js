@@ -10,6 +10,8 @@ import { USER_GROUPS } from 'variables/user';
 import settings from 'settings';
 import Dialog from 'components/Dialog';
 import { createUser, updateUser } from 'store/user/actions';
+import useIsDirty from 'hook/useIsDirty';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
 const CreateUser = ({ show, handleClose, editId, setType }) => {
   const dispatch = useDispatch();
@@ -30,10 +32,13 @@ const CreateUser = ({ show, handleClose, editId, setType }) => {
     first_name: '',
     last_name: ''
   });
+  const { isDirty, resetDirty } = useIsDirty(formFields);
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
 
   useEffect(() => {
     if (editId && users.length) {
       const editingData = users.find(user => user.id === editId);
+      resetDirty();
       setFormFields({
         type: editingData.type,
         email: editingData.email || '',
@@ -42,7 +47,7 @@ const CreateUser = ({ show, handleClose, editId, setType }) => {
         gender: editingData.gender
       });
     }
-  }, [editId, users]);
+  }, [editId, users, resetDirty]);
 
   useEffect(() => {
     setErrorEmail(false);
@@ -122,7 +127,9 @@ const CreateUser = ({ show, handleClose, editId, setType }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -134,8 +141,9 @@ const CreateUser = ({ show, handleClose, editId, setType }) => {
     <Dialog
       show={show}
       title={translate(editId ? 'user.edit' : 'user.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
+      disabledConfirmButton={!isDirty}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
       disabled={isLoading}
     >

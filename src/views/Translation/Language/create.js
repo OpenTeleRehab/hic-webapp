@@ -6,6 +6,8 @@ import { getTranslate } from 'react-localize-redux';
 import PropTypes from 'prop-types';
 import { createLanguage, updateLanguage } from 'store/language/actions';
 import settings from 'settings';
+import useIsDirty from 'hook/useIsDirty';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
 const CreateLanguage = ({ show, editId, handleClose }) => {
   const localize = useSelector((state) => state.localize);
@@ -21,17 +23,20 @@ const CreateLanguage = ({ show, editId, handleClose }) => {
     code: '',
     rtl: false
   });
+  const { isDirty, resetDirty } = useIsDirty(formFields);
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
 
   useEffect(() => {
     if (editId && languages.length) {
       const language = languages.find(language => language.id === editId);
+      resetDirty();
       setFormFields({
         name: language.name,
         code: language.code,
         rtl: language.rtl
       });
     }
-  }, [editId, languages]);
+  }, [editId, languages, resetDirty]);
 
   const handleChange = e => {
     const { name, value } = e.target;
@@ -80,7 +85,9 @@ const CreateLanguage = ({ show, editId, handleClose }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -88,8 +95,9 @@ const CreateLanguage = ({ show, editId, handleClose }) => {
     <Dialog
       show={show}
       title={translate(editId ? 'language.edit' : 'language.new')}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
+      disabledConfirmButton={!isDirty}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>

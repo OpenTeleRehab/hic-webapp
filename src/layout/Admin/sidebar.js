@@ -14,6 +14,7 @@ import * as ROUTES from '../../variables/routes';
 import keycloak from '../../utils/keycloak';
 import { USER_ROLES } from '../../variables/user';
 import { replaceRoute } from '../../utils/route';
+import { useGuardedLink } from '../../hook/useUnsavedChanges';
 
 const sidebarNavItems = [
   {
@@ -76,6 +77,7 @@ const Sidebar = () => {
   const localize = useSelector((state) => state.localize);
   const translate = getTranslate(localize);
   const { activeLanguage } = useSelector((state) => state.language);
+  const handleLinkClick = useGuardedLink();
 
   return (
     <>
@@ -94,9 +96,12 @@ const Sidebar = () => {
                     return null;
                   }
                 }
+                const route = to === ROUTES.HOME ? replaceRoute(ROUTES.HOME, activeLanguage) : to;
+
                 return (
                   <NavLink
-                    to={to === ROUTES.HOME ? replaceRoute(ROUTES.HOME, activeLanguage) : to}
+                    to={route}
+                    onClick={(e) => handleLinkClick(e, route)}
                     end={exact}
                     key={key}
                     className="d-flex align-items-center nav-link"

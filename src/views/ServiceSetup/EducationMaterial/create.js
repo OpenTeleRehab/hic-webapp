@@ -10,7 +10,7 @@ import {
   Alert
 } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import * as ROUTES from '../../../variables/routes';
 import {
   createEducationMaterial,
@@ -44,6 +44,8 @@ import FileInput from '../../../components/Form/FileInput';
 import SelectLanguage from '../_Partials/SelectLanguage';
 import useInterval from 'hook/useInterval';
 import { EducationMaterial } from 'services/educationMaterial';
+import useIsDirty from 'hook/useIsDirty';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
 const CreateEducationMaterial = ({ translate }) => {
   const dispatch = useDispatch();
@@ -64,6 +66,14 @@ const CreateEducationMaterial = ({ translate }) => {
   const [materialFile, setMaterialFile] = useState(undefined);
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [expanded, setExpanded] = useState([]);
+  const { isDirty, resetDirty } = useIsDirty({
+    formFields,
+    categories: _.union(...Object.values(selectedCategories)).sort()
+  });
+  const handleCancel = useUnsavedChanges(isDirty, () => {
+    cancelEditing();
+    navigate(ROUTES.SERVICE_SETUP_EDUCATION);
+  });
 
   const [titleError, setTitleError] = useState(false);
   const [fileError, setFileError] = useState(false);
@@ -120,6 +130,7 @@ const CreateEducationMaterial = ({ translate }) => {
 
   useEffect(() => {
     if (isEditingTranslation && educationMaterial) {
+      resetDirty();
       if (_.isEmpty(editTranslation)) {
         setFormFields({
           id: educationMaterial.id,
@@ -151,10 +162,11 @@ const CreateEducationMaterial = ({ translate }) => {
         setSelectedCategories(rootCategoryStructure);
       }
     }
-  }, [isEditingTranslation, editTranslation, categoryTreeData, educationMaterial]);
+  }, [isEditingTranslation, editTranslation, categoryTreeData, educationMaterial, resetDirty]);
 
   useEffect(() => {
     if (isEditingItem) {
+      resetDirty();
       setFormFields({
         title: educationMaterial.title
       });
@@ -172,7 +184,7 @@ const CreateEducationMaterial = ({ translate }) => {
         setSelectedCategories(rootCategoryStructure);
       }
     }
-  }, [isEditingItem, educationMaterial, categoryTreeData]);
+  }, [isEditingItem, educationMaterial, categoryTreeData, resetDirty]);
 
   useInterval(() => {
     if (id && !educationMaterial.blocked_editing) {
@@ -309,7 +321,9 @@ const CreateEducationMaterial = ({ translate }) => {
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleSave();
+      if (canSubmit) {
+        handleSave();
+      }
     }
   };
 
@@ -326,6 +340,9 @@ const CreateEducationMaterial = ({ translate }) => {
   const enableSave = () => {
     return educationMaterial.status === STATUS.approved && _.isEmpty(editTranslations);
   };
+
+  // Approving is possible without editing anything
+  const canSubmit = isDirty || (!!id && !enableSave());
 
   const enableReject = () => {
     if (educationMaterial.status === STATUS.pending || educationMaterial.status === STATUS.approved) {
@@ -453,7 +470,7 @@ const CreateEducationMaterial = ({ translate }) => {
         </Row>
         <div className="sticky-bottom d-flex justify-content-end">
           { !id && (
-            <Button onClick={handleSave} disabled={isLoading || disabledEditing()}>
+            <Button onClick={handleSave} disabled={!canSubmit || isLoading || disabledEditing()}>
               {translate('common.save')}
             </Button>
           )}
@@ -461,8 +478,8 @@ const CreateEducationMaterial = ({ translate }) => {
           { id && (
             <>
               {enableSave()
-                ? <Button onClick={handleSave} disabled={isLoading || disabledEditing()}>{translate('common.save')}</Button>
-                : <Button onClick={handleSave} disabled={isLoading || disabledEditing()}>{translate('common.approve')}</Button>
+                ? <Button onClick={handleSave} disabled={!canSubmit || isLoading || disabledEditing()}>{translate('common.save')}</Button>
+                : <Button onClick={handleSave} disabled={!canSubmit || isLoading || disabledEditing()}>{translate('common.approve')}</Button>
               }
 
               {enableDelete() &&
@@ -492,10 +509,9 @@ const CreateEducationMaterial = ({ translate }) => {
           <Button
             className="ms-2"
             variant="outline-dark"
-            as={Link}
-            to={ROUTES.SERVICE_SETUP_EDUCATION}
+            onClick={handleCancel}
+            onKeyPress={(e) => e.key === 'Enter' && e.stopPropagation()}
             disabled={isLoading || disabledEditing()}
-            onClick={cancelEditing}
           >
             {translate('common.cancel')}
           </Button>

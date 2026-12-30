@@ -12,6 +12,7 @@ const Dialog = (props) => {
     cancelLabel = <Translate id="common.cancel"/>,
     confirmLabel = <Translate id="common.create"/>,
     disabled = false,
+    disabledConfirmButton = false,
     children,
     ...rest
   } = props;
@@ -33,7 +34,7 @@ const Dialog = (props) => {
 
       <Modal.Footer>
         {onConfirm &&
-          <Button variant="primary" onClick={onConfirm} disabled={disabled}>
+          <Button variant="primary" onClick={onConfirm} disabled={disabled || disabledConfirmButton}>
             {confirmLabel}
           </Button>
         }
@@ -53,6 +54,7 @@ Dialog.propTypes = {
   confirmLabel: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
   cancelLabel: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
   disabled: PropTypes.bool,
+  disabledConfirmButton: PropTypes.bool,
   children: PropTypes.oneOfType([PropTypes.func, PropTypes.node])
 };
 

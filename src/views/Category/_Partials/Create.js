@@ -8,6 +8,8 @@ import PropTypes from 'prop-types';
 import settings from 'settings';
 import Select from 'react-select';
 import scssColors from '../../../scss/custom.scss';
+import useIsDirty from 'hook/useIsDirty';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
 const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) => {
   const dispatch = useDispatch();
@@ -23,6 +25,8 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
     category_value: ''
   });
   const [language, setLanguage] = useState('');
+  const { isDirty, resetDirty } = useIsDirty(formFields);
+  const handleCancel = useUnsavedChanges(isDirty, handleClose);
 
   const [errorCategory, setErrorCategory] = useState(false);
   const [errorCurrentCategory, setErrorCurrentCategory] = useState(false);
@@ -46,6 +50,7 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
 
   useEffect(() => {
     if (editId && category) {
+      resetDirty();
       setFormFields({ ...formFields, category: category.title });
     }
     // eslint-disable-next-line
@@ -59,6 +64,7 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
 
   useEffect(() => {
     if (!allowNew && !editId && activeCategory) {
+      resetDirty();
       setFormFields({ ...formFields, category: '', current_category: activeCategory });
     }
     // eslint-disable-next-line
@@ -134,7 +140,9 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
   const handleFormSubmit = (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      handleConfirm();
+      if (isDirty) {
+        handleConfirm();
+      }
     }
   };
 
@@ -142,8 +150,9 @@ const Create = ({ show, handleClose, editId, activeCategory, type, allowNew }) =
     <Dialog
       show={show}
       title={translate(editId ? 'category.edit_' + type : 'category.new_' + type)}
-      onCancel={handleClose}
+      onCancel={handleCancel}
       onConfirm={handleConfirm}
+      disabledConfirmButton={!isDirty}
       confirmLabel={editId ? translate('common.save') : translate('common.create')}
     >
       <Form onKeyPress={(e) => handleFormSubmit(e)}>

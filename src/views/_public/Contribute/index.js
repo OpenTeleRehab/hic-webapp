@@ -12,6 +12,7 @@ import Dialog from '../../../components/Dialog';
 import * as ROUTES from '../../../variables/routes';
 import { replaceRoute } from '../../../utils/route';
 import settings from '../../../settings';
+import useUnsavedChanges from '../../../hook/useUnsavedChanges';
 
 const Contribute = () => {
   const { hash, pathname } = useLocation();
@@ -25,7 +26,11 @@ const Contribute = () => {
   const [isShowConfirmSubmissionModal, setIsShowConfirmSubmissionModal] = useState(false);
   const [isShowConfirmTranslationSubmissionModal, setIsShowConfirmTranslationSubmissionModal] = useState(false);
   const [resourceType, setResourceType] = useState('');
+  const [isDirty, setIsDirty] = useState(false);
   const navigate = useNavigate();
+  const handleTypeChange = useUnsavedChanges(isDirty, (type) => {
+    navigate(`${replaceRoute(ROUTES.CONTRIBUTE, activeLanguage)}#${type}`);
+  });
 
   useEffect(() => {
     if (hash.includes('#' + LIBRARY_TYPES.MATERIAL) || pathname.includes(LIBRARY_TYPES.MATERIAL)) {
@@ -38,8 +43,7 @@ const Contribute = () => {
   }, [hash, pathname]);
 
   const handleChange = (e) => {
-    const { value } = e.target;
-    navigate(`${replaceRoute(ROUTES.CONTRIBUTE, activeLanguage)}#${value}`);
+    handleTypeChange(e.target.value);
   };
 
   const handleCancelConfirmSubmission = () => {
@@ -85,9 +89,9 @@ const Contribute = () => {
           </Form.Group>
         </Form>
 
-        { view === LIBRARY_TYPES.EXERCISE && <CreateExercise translate={translate} hash={hash} editItem={editItem} setEditItem={setEditItem} showReviewModal={setIsShowReviewModal} /> }
-        { view === LIBRARY_TYPES.MATERIAL && <CreateEducationMaterial translate={translate} hash={hash} editItem={editItem} setEditItem={setEditItem} showReviewModal={setIsShowReviewModal} /> }
-        { view === LIBRARY_TYPES.QUESTIONNAIRE && <CreateQuestionnaire translate={translate} hash={hash} editItem={editItem} setEditItem={setEditItem} showReviewModal={setIsShowReviewModal} /> }
+        { view === LIBRARY_TYPES.EXERCISE && <CreateExercise translate={translate} hash={hash} editItem={editItem} setEditItem={setEditItem} showReviewModal={setIsShowReviewModal} isSubmitted={isShowConfirmTranslationSubmissionModal} onDirtyChange={setIsDirty} /> }
+        { view === LIBRARY_TYPES.MATERIAL && <CreateEducationMaterial translate={translate} hash={hash} editItem={editItem} setEditItem={setEditItem} showReviewModal={setIsShowReviewModal} isSubmitted={isShowConfirmTranslationSubmissionModal} onDirtyChange={setIsDirty} /> }
+        { view === LIBRARY_TYPES.QUESTIONNAIRE && <CreateQuestionnaire translate={translate} hash={hash} editItem={editItem} setEditItem={setEditItem} showReviewModal={setIsShowReviewModal} isSubmitted={isShowConfirmTranslationSubmissionModal} onDirtyChange={setIsDirty} /> }
         { isShowReviewModal && <ReviewSubmissionModal translate={translate} editItem={setEditItem} showReviewModal={setIsShowReviewModal} showConfirmSubmissionModal={setIsShowConfirmSubmissionModal} showConfirmTranslationSubmissionModal={setIsShowConfirmTranslationSubmissionModal} resourceType={setResourceType} /> }
 
         <Dialog

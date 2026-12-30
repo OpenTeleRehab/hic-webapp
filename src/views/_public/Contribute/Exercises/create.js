@@ -39,14 +39,17 @@ import { LIBRARY_TYPES } from '../../../../variables/library';
 import { formatFileSize } from '../../../../utils/file';
 import { replaceRoute } from '../../../../utils/route';
 import FallbackText from '../../../../components/Form/FallbackText';
+import useIsDirty from 'hook/useIsDirty';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
-const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModal }) => {
+const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModal, isSubmitted, onDirtyChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
   const { languages, activeLanguage } = useSelector((state) => state.language);
   const { categoryTreeData } = useSelector((state) => state.category);
-  const { exercises } = useSelector(state => state.contribute);
+  const contribute = useSelector(state => state.contribute);
+  const { exercises } = contribute;
   const { exercise } = useSelector(state => state.exercise);
   const [getExercises, setGetExercises] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -81,6 +84,12 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
 
   const [categoryError, setCategoryError] = useState(false);
   const [errorClass, setErrorClass] = useState('');
+  const { isDirty, resetDirty } = useIsDirty({
+    formFields,
+    additionalFields,
+    mediaUploads,
+    categories: _.union(...Object.values(selectedCategories)).sort()
+  });
 
   // set page title
   useEffect(() => {
@@ -104,6 +113,7 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
 
   useEffect(() => {
     if (id && exercise.id) {
+      resetDirty();
       const showSetsReps = exercise.sets > 0;
       setFormFields({
         id: exercise.id,
@@ -131,10 +141,11 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
         setSelectedCategories(rootCategoryStructure);
       }
     }
-  }, [id, exercise, language, categoryTreeData]);
+  }, [id, exercise, language, categoryTreeData, resetDirty]);
 
   useEffect(() => {
     if (editItem && editItem.type === 'exercise' && hash.includes('#exercise')) {
+      resetDirty();
       const showSetsReps = editItem.sets > 0;
       setFormFields({
         id: editItem.id,
@@ -160,7 +171,7 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
         setSelectedCategories(rootCategoryStructure);
       }
     }
-  }, [editItem, categoryTreeData, hash]);
+  }, [editItem, categoryTreeData, hash, resetDirty]);
 
   useEffect(() => {
     dispatch(getCategoryTreeData({ type: LIBRARY_TYPES.EXERCISE, lang: language }));
@@ -285,6 +296,7 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
   };
 
   const handleResetForm = () => {
+    resetDirty();
     setMediaUploads([]);
     setSelectedCategories([]);
     setAdditionalFields([
@@ -384,11 +396,31 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
     navigate(replaceRoute(ROUTES.LIBRARY, activeLanguage));
   };
 
+  // Items added before are lost too when leaving
+  const hasAddedItems = !id && [contribute.exercises, contribute.educationMaterials, contribute.questionnaires].some((items) => items.length > 0);
+  const hasChanges = !isSubmitted && (isDirty || hasAddedItems);
+
+  // Lets the page guard its content types, which only lose the current form and not the items added before
+  useEffect(() => {
+    onDirtyChange(!isSubmitted && isDirty);
+
+    return () => onDirtyChange(false);
+  }, [isSubmitted, isDirty, onDirtyChange]);
+
+  // With an empty form, submitting opens the review of the items added before
+  const canSubmit = isDirty || (!id && getExercises.length > 0);
+
+  const handleCancelTranslation = useUnsavedChanges(hasChanges, () => {
+    navigate(replaceRoute(ROUTES.LIBRARY_EXERCISE_DETAIL.replace(':slug', exercise.slug), activeLanguage));
+  });
+
   const handleCancel = () => {
     if (id) {
-      navigate(replaceRoute(ROUTES.LIBRARY_EXERCISE_DETAIL.replace(':slug', exercise.slug), activeLanguage));
-    } else {
+      handleCancelTranslation();
+    } else if (hasChanges) {
       setShowCancelModal(true);
+    } else {
+      handleConfirmCancelModal();
     }
   };
 
@@ -660,7 +692,7 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
         </Form.Group>
 
         <div className="sticky-bottom d-flex justify-content-end">
-          <Button onClick={handleSubmit}>
+          <Button onClick={handleSubmit} disabled={!canSubmit}>
             {translate('common.submit')}
           </Button>
           {!id &&
@@ -668,7 +700,7 @@ const CreateExercise = ({ translate, hash, editItem, setEditItem, showReviewModa
               className="ms-2"
               variant="outline-primary"
               onClick={handleAddMore}
-              disabled={isLoading}
+              disabled={(!isDirty && !editItem) || isLoading}
             >
               {translate('common.add_more')}
             </Button>
@@ -703,7 +735,9 @@ CreateExercise.propTypes = {
   hash: PropTypes.string,
   editItem: PropTypes.object,
   setEditItem: PropTypes.func,
-  showReviewModal: PropTypes.func
+  showReviewModal: PropTypes.func,
+  isSubmitted: PropTypes.bool,
+  onDirtyChange: PropTypes.func
 };
 
 export default CreateExercise;

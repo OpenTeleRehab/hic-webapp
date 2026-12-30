@@ -21,6 +21,8 @@ import scssColors from '../../../scss/custom.scss';
 import { BsUpload, BsXCircle } from 'react-icons/bs';
 import { toMB } from 'utils/file';
 import _ from 'lodash';
+import useIsDirty from 'hook/useIsDirty';
+import useUnsavedChanges from 'hook/useUnsavedChanges';
 
 const TermAndCondition = ({ translate, handleRowEdit }) => {
   const dispatch = useDispatch();
@@ -31,7 +33,6 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
   const [showPublishedDialog, setShowPublishedDialog] = useState(false);
   const [publishedId, setPublishedId] = useState(null);
   const [showViewDialog, setShowViewDialog] = useState(false);
-  const [disabled, setDisabled] = useState(true);
 
   const [viewId, setViewId] = useState(null);
   const [language, setLanguage] = useState('');
@@ -41,6 +42,11 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
     file: undefined
   });
   const [fileMaxSizeError, setFileMaxSizeError] = useState(false);
+  const { isDirty, resetDirty } = useIsDirty({
+    banner: _.isEmpty(banner) ? null : banner,
+    file: formFields.file
+  });
+  useUnsavedChanges(isDirty);
 
   const columns = [
     { name: 'version', title: translate('term_and_condition.version') },
@@ -77,9 +83,10 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
 
   useEffect(() => {
     if (adminTermConditionBanner) {
+      resetDirty();
       setBanner(adminTermConditionBanner);
     }
-  }, [adminTermConditionBanner]);
+  }, [adminTermConditionBanner, resetDirty]);
 
   const handlePublish = (id) => {
     setPublishedId(id);
@@ -114,30 +121,29 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
     const { name, files } = e.target;
     const file = files[0];
 
-    if (file && !file.type.startsWith('image/')) {
+    // The file picker was cancelled
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
       e.target.value = '';
       return;
     }
 
     setFormFields({ ...formFields, [name]: file });
 
-    if (file) {
-      const fileName = file.name;
-      const fileSize = (file.size / 1024).toFixed(2);
-      const fileType = file.type;
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onloadend = () => {
-        setBanner({ url: reader.result, fileName, fileSize, fileType, file });
-      };
-    }
-    setDisabled(false);
+    const fileName = file.name;
+    const fileSize = (file.size / 1024).toFixed(2);
+    const fileType = file.type;
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onloadend = () => {
+      setBanner({ url: reader.result, fileName, fileSize, fileType, file });
+    };
   };
 
   const handleFileRemove = (e) => {
     setBanner(null);
     setFormFields({ ...formFields, file: undefined });
-    setDisabled(false);
   };
 
   const handleConfirm = () => {
@@ -150,8 +156,11 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
       setFileMaxSizeError(false);
     }
     if (canSave) {
-      dispatch(createTermConditionBanner({ ...formFields }));
-      setDisabled(true);
+      dispatch(createTermConditionBanner({ ...formFields })).then(result => {
+        if (result) {
+          resetDirty();
+        }
+      });
     }
   };
 
@@ -197,7 +206,7 @@ const TermAndCondition = ({ translate, handleRowEdit }) => {
                 {translate('term_and_condition.upload_file.max_size', { size: maxFileSize })}
               </div>
             )}
-            <Button variant="primary" className="mt-2" onClick={handleConfirm} tabIndex="0" disabled={disabled}>
+            <Button variant="primary" className="mt-2" onClick={handleConfirm} tabIndex="0" disabled={!isDirty}>
               {translate('common.save')}
             </Button>
           </div>

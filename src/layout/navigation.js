@@ -14,11 +14,14 @@ import { setActiveLanguage } from '../store/language/actions';
 import { getTranslations } from '../store/translation/actions';
 import settings from '../settings';
 import { replaceRoute } from '../utils/route';
+import { useGuardedLink, useLeaveGuard } from '../hook/useUnsavedChanges';
 
 const Navigation = ({ translate }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const handleLinkClick = useGuardedLink();
+  const guardLeave = useLeaveGuard();
   const { profile } = useSelector((state) => state.auth);
   const { languages, activeLanguage } = useSelector((state) => state.language);
   const [languageName, setLanguageName] = useState('English');
@@ -103,6 +106,7 @@ const Navigation = ({ translate }) => {
             {translate('back_to_be', {
               link: <NavLink
                 to={ROUTES.ADMIN}
+                onClick={(e) => handleLinkClick(e, ROUTES.ADMIN)}
               ><strong>{translate('login_here')}</strong></NavLink>
             })}
           </span>
@@ -111,6 +115,7 @@ const Navigation = ({ translate }) => {
             {translate('login_link', {
               link: <NavLink
                 to={ROUTES.ADMIN}
+                onClick={(e) => handleLinkClick(e, ROUTES.ADMIN)}
               ><strong>{translate('login_here')}</strong></NavLink>
             })}
           </span>
@@ -118,7 +123,7 @@ const Navigation = ({ translate }) => {
       </Navbar>
       <Navbar bg="primary" variant="dark" expand="xl" className="main-nav fix-middle">
         <Navbar.Brand>
-          <Link to={replaceRoute(ROUTES.HOME, activeLanguage)}>
+          <Link to={replaceRoute(ROUTES.HOME, activeLanguage)} onClick={(e) => handleLinkClick(e, replaceRoute(ROUTES.HOME, activeLanguage))}>
             <img
               src="/images/logo.png"
               className="d-inline-block align-top"
@@ -134,6 +139,7 @@ const Navigation = ({ translate }) => {
               return (
                 <NavLink
                   to={to}
+                  onClick={(e) => handleLinkClick(e, to)}
                   end={exact}
                   key={key}
                   className="d-flex align-items-center nav-link"
@@ -149,7 +155,7 @@ const Navigation = ({ translate }) => {
               </Dropdown.Toggle>
               <Dropdown.Menu align="end">
                 {languages.map((language) =>
-                  <Dropdown.Item key={language.id} onClick={() => handleLanguageChange(language.code)}>
+                  <Dropdown.Item key={language.id} onClick={() => language.code !== activeLanguage && guardLeave(() => handleLanguageChange(language.code))}>
                     {language.name}
                   </Dropdown.Item>
                 )}
